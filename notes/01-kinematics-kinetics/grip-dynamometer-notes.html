@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design of a hand-held grip dynamometer</title>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], tags: 'ams' },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script id="MathJax-script" defer src="../../lectures/01-kinematics-kinetics/interactive/vendor/tex-svg.js"></script>
+<style>
+:root { --blue:#1B4F8A; --blue-dk:#123462; --blue-lt:#EAF1F8; --silver:#8E9BAA; --silver-lt:#F0F3F6;
+        --charcoal:#2D2D2D; --slate:#3A3A3A; --warmgray:#718096; --crimson:#A51C30;
+        --rule:#E2E8F0; --paper:#fff; --tint:#F7FAFC; --code:#F5F7FA;
+        --sans:"Raleway", "Inter", -apple-system, "Segoe UI", sans-serif;
+        --serif:"Linux Libertine O", Libertine, Palatino, "Palatino Linotype", Georgia, serif; }
+@font-face { font-family:"Raleway"; font-weight:400; font-style:normal; src:url("fonts/raleway-400.ttf") format("truetype"); }
+@font-face { font-family:"Raleway"; font-weight:500; font-style:normal; src:url("fonts/raleway-500.ttf") format("truetype"); }
+@font-face { font-family:"Raleway"; font-weight:600; font-style:normal; src:url("fonts/raleway-600.ttf") format("truetype"); }
+* { box-sizing: border-box; }
+html { background: var(--paper); }
+body { margin: 0; color: var(--slate); font: 17px/1.55 var(--serif); }
+
+/* ---- course banner, in the style of the site's title block ---- */
+.banner { background: linear-gradient(135deg, var(--blue-dk) 0%, var(--blue) 70%, #2a66a8 100%);
+          color: #fff; border-bottom: 4px solid var(--silver); font-family: var(--sans); }
+.banner .in { max-width: 1060px; margin: 0 auto; padding: 22px 28px 18px; display: flex; flex-wrap: wrap;
+              align-items: flex-end; justify-content: space-between; gap: 10px 32px; }
+.banner .course { font-size: 22px; font-weight: 500; letter-spacing: .01em; line-height: 1.2; }
+.banner .dept { font-size: 12.5px; font-weight: 400; opacity: .85; margin-top: 4px; letter-spacing: .02em; }
+.banner .kind { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; opacity: .9;
+                border: 1px solid rgba(255,255,255,.55); border-radius: 3px; padding: 3px 8px; margin-bottom: 2px; }
+.crumbs { background: var(--silver-lt); border-bottom: 1px solid var(--rule); font-family: var(--sans); font-size: 12.5px; }
+.crumbs .in { max-width: 1060px; margin: 0 auto; padding: 8px 28px; color: var(--warmgray);
+              display: flex; justify-content: space-between; align-items: baseline; gap: 24px; flex-wrap: wrap; }
+.crumbs .nav { white-space: nowrap; }
+.crumbs .nav .sep2 { margin: 0 10px; opacity: .6; }
+.crumbs a { color: var(--blue); text-decoration: none; font-weight: 500; }
+.crumbs a:hover { text-decoration: underline; }
+.crumbs .sep { margin: 0 8px; opacity: .6; }
+.crumbs .here { color: var(--charcoal); }
+
+/* ---- page frame ---- */
+.wrap { display: grid; grid-template-columns: 220px minmax(0, 760px); gap: 48px; max-width: 1060px; margin: 0 auto; padding: 36px 28px 60px; }
+nav { position: sticky; top: 24px; align-self: start; font: 13px/1.5 var(--sans); color: var(--warmgray); }
+nav .t { text-transform: uppercase; letter-spacing: .1em; font-size: 10.5px; font-weight: 600; margin-bottom: 10px; color: var(--silver); }
+nav ol { list-style: none; margin: 0; padding: 0; }
+nav li { margin: 0 0 6px; }
+nav a { color: inherit; text-decoration: none; border-bottom: 1px solid transparent; }
+nav a:hover { color: var(--blue); border-color: var(--blue); }
+nav .back { margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--rule); }
+nav .back a { color: var(--blue); font-weight: 500; }
+
+/* ---- headings and text ---- */
+header h1 { font-family: var(--sans); font-size: 30px; line-height: 1.2; font-weight: 600; margin: 0 0 6px; color: var(--charcoal); letter-spacing: -.01em; }
+header .sub { color: var(--warmgray); font-size: 18px; margin: 0 0 18px; }
+header .meta { font: 12.5px/1.5 var(--sans); color: var(--warmgray); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 10px 0; margin-bottom: 36px; }
+h2 { font-family: var(--sans); font-size: 22px; font-weight: 600; margin: 48px 0 12px; padding-top: 10px; border-top: 2px solid var(--silver); color: var(--charcoal); letter-spacing: -.005em; }
+h2 .n { color: var(--blue); font-weight: 500; margin-right: 10px; }
+h3 { font-family: var(--sans); font-size: 16px; font-weight: 600; margin: 28px 0 8px; color: var(--blue); letter-spacing: .01em; }
+h2:target, h3:target { scroll-margin-top: 24px; }
+p { margin: 0 0 14px; }
+em.term { font-style: normal; color: var(--crimson); }
+.lead { font-size: 18.5px; }
+a { color: var(--blue); }
+a.sec { color: var(--blue); text-decoration: none; border-bottom: 1px dotted var(--blue); white-space: nowrap; }
+a.sec:hover { border-bottom-style: solid; }
+
+/* ---- code, notes, tables, figures ---- */
+figure.code { margin: 16px 0 22px; border: 1px solid var(--rule); border-radius: 4px; background: var(--code); }
+figure.code figcaption { font: 11.5px/1.4 var(--sans); color: var(--warmgray); padding: 6px 12px; border-bottom: 1px solid var(--rule); letter-spacing: .02em; }
+figure.code figcaption b { color: var(--blue); font-weight: 600; }
+pre { margin: 0; padding: 12px 14px; overflow-x: auto; font: 12.5px/1.5 "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; color: #1A202C; }
+.note { border-left: 3px solid var(--blue); background: var(--blue-lt); padding: 10px 16px; margin: 16px 0 20px; font-size: 15.5px; }
+.note.warn { border-color: var(--crimson); background: var(--tint); }
+.note b { color: var(--blue); } .note.warn b { color: var(--crimson); }
+table { border-collapse: collapse; margin: 12px 0 22px; font-size: 15.5px; width: 100%; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 600 11px/1.4 var(--sans); text-transform: uppercase; letter-spacing: .08em; color: var(--silver); }
+td code, p code, li code { font: 13px "SF Mono", Menlo, Consolas, monospace; background: var(--code); padding: 1px 5px; border-radius: 3px; }
+ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0 0 18px; }
+ol.steps > li { counter-increment: s; position: relative; padding-left: 44px; margin: 0 0 14px; }
+ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 2px; width: 28px; height: 28px; border-radius: 50%; background: var(--blue); color: #fff; font: 600 14px/28px var(--sans); text-align: center; }
+ol.refs { padding-left: 22px; font-size: 15.5px; } ol.refs li { margin-bottom: 8px; }
+figure.fig { margin: 18px 0 26px; }
+figure.fig img { display: block; width: 100%; max-width: 720px; height: auto; margin: 0 auto; }
+figure.fig figcaption { font: 13.5px/1.5 var(--sans); color: var(--warmgray); margin: 10px auto 0; max-width: 680px; }
+mjx-container[display="true"] { margin: 14px 0 18px !important; overflow-x: auto; overflow-y: hidden; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+
+/* ---- previous / next, at the end of every note ---- */
+.pn { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin: 48px 0 0;
+      padding-top: 14px; border-top: 2px solid var(--silver); font: 14px/1.4 var(--sans); }
+.pn a { color: var(--blue); text-decoration: none; font-weight: 500; }
+.pn a:hover { text-decoration: underline; }
+.pn .next { text-align: right; }
+.pn .all { color: var(--warmgray); font-size: 12.5px; white-space: nowrap; }
+
+/* ---- footer ---- */
+.foot { border-top: 1px solid var(--rule); background: var(--silver-lt); font: 12.5px/1.6 var(--sans); color: var(--warmgray); }
+.foot .in { max-width: 1060px; margin: 0 auto; padding: 16px 28px 22px; }
+.foot a { color: var(--blue); text-decoration: none; }
+.foot a:hover { text-decoration: underline; }
+
+@media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } nav { position: static; } .cols { grid-template-columns: 1fr; } }
+@media print { nav, .crumbs { display: none; } .banner { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+               .wrap { grid-template-columns: 1fr; padding: 0; } body { font-size: 11.5pt; } figure.code { break-inside: avoid; } }
+
+.todo { border: 1px dashed var(--crimson); color: var(--crimson); background: var(--tint); padding: 10px 16px;
+        margin: 14px 0 20px; font: 500 14px/1.4 var(--sans); }
+.draft { background: var(--crimson); color: #fff; font: 600 13px/1.4 var(--sans); text-align: center; padding: 6px 12px; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="draft">Draft. 10 of 10 sections have no text yet.</div>
+<div class="banner"><div class="in"><div><div class="course">Transducers &amp; Instrumentation</div><div class="dept">Department of Bioengineering &middot; Christian Medical College Vellore</div></div><div class="kind">Companion notes</div></div></div>
+<div class="crumbs"><div class="in"><div class="trail"><a href="../../index.html">Course home</a><span class="sep">&rsaquo;</span><a href="../../lectures/01-kinematics-kinetics/kinematics-kinetics.html">Module 2: Kinematics and kinetics</a><span class="sep">&rsaquo;</span><span class="here">Notes: grip dynamometer</span></div><div class="nav"></div></div></div>
+<div class="wrap">
+<nav>
+  <div class="t">Contents</div>
+  <ol>
+    <li><a href="#requirement">1&ensp;The requirement</a></li>
+    <li><a href="#loadcell">2&ensp;The load cell</a></li>
+    <li><a href="#channels">3&ensp;One channel or two</a></li>
+    <li><a href="#circuit">4&ensp;The circuit and the program</a></li>
+    <li><a href="#datarate">5&ensp;The data rate</a></li>
+    <li><a href="#range">6&ensp;The signal range and the input limits</a></li>
+    <li><a href="#gain">7&ensp;The gain and the noise</a></li>
+    <li><a href="#budget">8&ensp;The uncertainty budget</a></li>
+    <li><a href="#judge">9&ensp;Judging the design</a></li>
+    <li><a href="#refs">10&ensp;Sources</a></li>
+  </ol>
+</nav>
+<main>
+<header>
+  <h1>Design of a hand-held grip dynamometer</h1>
+  <p class="sub">From two load cells to a grip force and its uncertainty, every step written out</p>
+  <div class="meta">Transducers &amp; Instrumentation &middot; Module 2, Kinematics and Kinetics &middot; companion notes to the slides on load cells and the analog front end. Every number on this page is computed by <code>grip_design.py</code> when the page is built.</div>
+</header>
+<div class="todo">Text to be written.</div>
+<h2 id="requirement"><span class="n">1</span>The requirement</h2>
+<div class="todo">Text to be written.</div>
+<table>
+<tr><th>Requirement</th><th>Value</th></tr>
+<tr><td>Largest grip force</td><td>150 N, applied anywhere between the two load cells</td></tr>
+<tr><td>Change to detect</td><td>1 N between two readings, at the 95 % level</td></tr>
+<tr><td>Sampling rate</td><td>At least 5 grip-force readings per second</td></tr>
+<tr><td>Environment</td><td>A controlled room at 25 &deg;C</td></tr>
+</table>
+<h3>From the change to detect to a limit on \(u\)</h3>
+<ol class="steps">
+<li>One reading has standard uncertainty \(u\). Two independent readings each have variance \(u^2\).</li>
+<li>The variance of their difference is \(u^2 + u^2 = 2u^2\). Its standard deviation is \(\sqrt{2}\,u = 1.414\,u\).</li>
+<li>For normal errors, 95 % of differences lie within \(1.96 \times \sqrt{2}\,u = 2.772\,u\).</li>
+<li>This must not exceed the change to detect: \(2.772\,u \le 1\ \text{N}\).</li>
+<li>So \(u \le 1 / 2.772 = 0.361\ \text{N}\). The design limit is \(u < 0.36\ \text{N}\).</li>
+<li>Against a force that is known exactly, only one reading varies: \(1.96\,u \le 1\ \text{N}\), so \(u \le 0.51\ \text{N}\).</li>
+</ol>
+<h2 id="loadcell"><span class="n">2</span>The load cell</h2>
+<div class="todo">Text to be written.</div>
+<h3>Forsentek FHD load cell, from the datasheet</h3>
+<table>
+<tr><th>Parameter</th><th>Value</th><th>Meaning</th></tr>
+<tr><td>Rated capacity</td><td>1, 2, 3, 5, 10 or 20 kg</td><td></td></tr>
+<tr><td>Rated output (R.O.)</td><td>1.0 &plusmn; 0.15 mV/V</td><td>Output per volt of excitation at the rated capacity</td></tr>
+<tr><td>Excitation</td><td>3 to 12 V</td><td></td></tr>
+<tr><td>Zero balance</td><td>&plusmn; 0.1 mV/V</td><td>Output per volt of excitation with no load</td></tr>
+<tr><td>Nonlinearity</td><td>&plusmn; 0.05 % of R.O.</td><td></td></tr>
+<tr><td>Hysteresis</td><td>&plusmn; 0.05 % of R.O.</td><td></td></tr>
+<tr><td>Non-repeatability</td><td>&plusmn; 0.05 % of R.O.</td><td>Largest difference between readings for the same load, applied the same way</td></tr>
+<tr><td>Creep (3 min)</td><td>&plusmn; 0.05 % of R.O.</td><td>Change in output while a constant load is held</td></tr>
+<tr><td>Temperature shift, zero and span</td><td>&plusmn; 0.02 % of R.O. per &deg;C</td><td></td></tr>
+<tr><td>Input resistance</td><td>1050 &plusmn; 100 &Omega;</td><td>Resistance seen between the two excitation wires</td></tr>
+<tr><td>Output resistance</td><td>1050 &plusmn; 100 &Omega;</td><td>Resistance seen between the two signal wires</td></tr>
+<tr><td>Safe overload</td><td>120 % of capacity</td><td>Load the load cell survives with no change in its figures</td></tr>
+<tr><td>Ultimate overload</td><td>150 % of capacity</td><td>Load at which the load cell breaks</td></tr>
+<tr><td>Loading</td><td>Tension or compression</td><td></td></tr>
+</table>
+<h3>Capacity</h3>
+<table>
+<tr><th>Rated capacity (kg)</th><th>Rated capacity (N)</th><th>Carries 150 N?</th></tr>
+<tr><td>1</td><td>9.8</td><td>No</td></tr>
+<tr><td>2</td><td>19.6</td><td>No</td></tr>
+<tr><td>3</td><td>29.4</td><td>No</td></tr>
+<tr><td>5</td><td>49.0</td><td>No</td></tr>
+<tr><td>10</td><td>98.1</td><td>No</td></tr>
+<tr><td>20</td><td>196.1</td><td>Yes</td></tr>
+</table>
+<ol class="steps">
+<li>Force from mass: \(F = m g\), with \(g = 9.807\ \text{m/s}^2\).</li>
+<li>The smallest capacity that carries 150 N is 20 kg: \(20 \times 9.807 = 196.1\ \text{N}\).</li>
+<li>Safe overload is 120 % of capacity: \(1.20 \times 196.1 = 235\ \text{N}\).</li>
+</ol>
+<h3>The datasheet terms as forces, for the 20 kg load cell</h3>
+<table>
+<tr><th>Term</th><th>Datasheet value</th><th>As a force</th><th>Removed by</th></tr>
+<tr><td>Rated output</td><td>1.0 &plusmn; 0.15 mV/V</td><td>\(0.15 / 1.0 \times 150 = 22.5\) N at 150 N</td><td>Calibration of each unit</td></tr>
+<tr><td>Zero balance</td><td>&plusmn; 0.1 mV/V</td><td>\(0.1 / 1.0 \times 196.1 = 19.6\) N</td><td>Tare</td></tr>
+<tr><td>Nonlinearity</td><td>&plusmn; 0.05 % of R.O.</td><td>\(0.0005 \times 196.1 = 0.098\) N</td><td>Nothing. It stays in the budget</td></tr>
+<tr><td>Hysteresis</td><td>&plusmn; 0.05 % of R.O.</td><td>\(0.0005 \times 196.1 = 0.098\) N</td><td>Nothing. It stays in the budget</td></tr>
+<tr><td>Non-repeatability</td><td>&plusmn; 0.05 % of R.O.</td><td>\(0.0005 \times 196.1 = 0.098\) N</td><td>Nothing. It stays in the budget</td></tr>
+<tr><td>Creep (3 min)</td><td>&plusmn; 0.05 % of R.O.</td><td>\(0.0005 \times 196.1 = 0.098\) N</td><td>Nothing. It stays in the budget</td></tr>
+<tr><td>Temperature shift, zero and span</td><td>&plusmn; 0.02 % of R.O. per &deg;C</td><td>0 N at a fixed 25 &deg;C</td><td>The controlled room</td></tr>
+</table>
+<h2 id="channels"><span class="n">3</span>One channel or two</h2>
+<div class="todo">Text to be written.</div>
+<figure class="fig"><img src="grip-parallel.svg" alt="Two bridges joined into one converter channel">
+<figcaption><b>The single-channel proposal.</b> Both bridges take the same excitation. Their outputs are joined, positive to positive and negative to negative, and one converter channel reads the joined output.</figcaption></figure>
+<h3>What the joined output is</h3>
+<ol class="steps">
+<li>Each bridge output is a source \(v_i\) behind its output resistance \(R_i\). Joined, they give \[v = \frac{v_1 R_2 + v_2 R_1}{R_1 + R_2}.\]</li>
+<li>With \(R_1 = 1090\ \Omega\) and \(R_2 = 1020\ \Omega\), the weights are \(w_1 = 1020 / 2110 = 0.483\) and \(w_2 = 1090 / 2110 = 0.517\).</li>
+<li>Sensitivities at 5 V: \(s_1 = 0.92 \times 5 / 196.1 = 0.02345\ \text{mV/N}\) and \(s_2 = 1.11 \times 5 / 196.1 = 0.02830\ \text{mV/N}\).</li>
+<li>A squeeze \(F\) at a fraction \(x\) of the length from load cell 1 puts \(F(1-x)\) on load cell 1 and \(Fx\) on load cell 2. After tare, \(v = F\,[\,w_1 s_1 (1-x) + w_2 s_2\, x\,]\).</li>
+<li>Calibration at the middle, \(x = 0.5\): \(v / F = 0.5\,(0.483 \times 0.02345 + 0.517 \times 0.02830) = 0.01298\ \text{mV/N}\). The calibration factor is \(1 / 0.01298 = 77.05\ \text{N/mV}\).</li>
+<li>Squeeze of 150 N at \(x = 0.75\): \(v = 150\,(0.483 \times 0.02345 \times 0.25 + 0.517 \times 0.02830 \times 0.75) = 2.070\ \text{mV}\).</li>
+<li>The handle reports \(2.070 \times 77.05 = 159.5\ \text{N}\). The error is \(+9.5\ \text{N}\), against a limit of 0.36 N.</li>
+</ol>
+<h2 id="circuit"><span class="n">4</span>The circuit and the program</h2>
+<div class="todo">Text to be written.</div>
+<h3>Texas Instruments ADS1232, typical values at 25 &deg;C with AVDD and reference at 5 V</h3>
+<table>
+<tr><th>Parameter</th><th>Value</th><th>Meaning</th></tr>
+<tr><td>Analog supply, AVDD to AGND</td><td>2.7 to 5.3 V</td><td>Supply voltage for the analog part of the chip</td></tr>
+<tr><td>Input channels</td><td>Two differential pairs: AINP1, AINN1 and AINP2, AINN2. Pin A0 selects the channel</td><td>Each pair is one differential input. The converter reads one pair at a time</td></tr>
+<tr><td>Gain (pins GAIN1, GAIN0)</td><td>1, 2, 64 or 128</td><td>Factor by which the amplifier multiplies the differential input before conversion</td></tr>
+<tr><td>Data rate (pin SPEED)</td><td>10 SPS (low) or 80 SPS (high)</td><td>Number of conversions per second</td></tr>
+<tr><td>Reference, \(V_\text{REF} = V_\text{REFP} - V_\text{REFN}\)</td><td>1.5 V to AVDD. Each reference pin may sit anywhere from AGND to AVDD</td><td>Voltage against which the converter compares the amplified input</td></tr>
+<tr><td>Full-scale differential input, \(V_\text{AINP} - V_\text{AINN}\)</td><td>\(\pm\,0.5\,V_\text{REF}/\text{Gain}\). With \(V_\text{REF} = 5\) V: &plusmn; 2.5 V at gain 1, &plusmn; 1.25 V at gain 2, &plusmn; 39.1 mV at gain 64, &plusmn; 19.5 mV at gain 128</td><td>Span of differential input that the converter can report</td></tr>
+<tr><td>Voltage allowed on each input pin, gain 1 and 2</td><td>AGND &minus; 0.1 V to AVDD + 0.1 V</td><td>Range in which each input pin must stay, measured from AGND</td></tr>
+<tr><td>Voltage allowed on each input pin, gain 64 and 128</td><td>AGND + 1.5 V to AVDD &minus; 1.5 V</td><td>Range in which each input pin must stay, measured from AGND, for the amplifier to work correctly</td></tr>
+<tr><td>Output code</td><td>24 bits, two's complement</td><td>Format of the number that the converter sends out</td></tr>
+<tr><td>Settling after a change of channel</td><td>4 conversions: 401 ms at 10 SPS, 51 ms at 80 SPS</td><td>Time before the first valid reading after the input is switched to the other channel</td></tr>
+<tr><td>Integral nonlinearity, gain 64 and 128</td><td>&plusmn; 0.0004 % of full-scale range</td><td>Largest departure of the converter's response from a straight line</td></tr>
+<tr><td>Gain error, gain 128</td><td>&plusmn; 0.01 % typical, &plusmn; 0.1 % maximum</td><td>Departure of the actual gain from its stated value</td></tr>
+<tr><td>Input offset error, gain 128</td><td>&plusmn; 0.02 ppm of full scale typical, after the converter's own offset calibration</td><td>Reading given when the differential input is zero</td></tr>
+<tr><td>Differential input current, gain 64 and 128</td><td>&plusmn; 3.5 nA</td><td>Current that the input pins draw from the sensor</td></tr>
+<tr><td>Common-mode rejection, gain 128</td><td>110 dB</td><td>How strongly the converter ignores a voltage common to both input pins</td></tr>
+</table>
+<div class="todo">Full circuit diagram to be drawn.</div>
+<h3>Connections</h3>
+<table>
+<tr><th>From</th><th>To</th><th>Purpose</th></tr>
+<tr><td>Excitation + of both load cells</td><td>AVDD (5 V) and REFP</td><td>Excitation and positive reference</td></tr>
+<tr><td>Excitation &minus; of both load cells</td><td>AGND and REFN</td><td>Return and negative reference</td></tr>
+<tr><td>Load cell 1, Signal + and Signal &minus;</td><td>AINP1 and AINN1</td><td>Channel 1</td></tr>
+<tr><td>Load cell 2, Signal + and Signal &minus;</td><td>AINP2 and AINN2</td><td>Channel 2</td></tr>
+<tr><td>Microcontroller output</td><td>A0</td><td>Selects the channel</td></tr>
+<tr><td>Fixed levels or microcontroller outputs</td><td>GAIN1, GAIN0, SPEED</td><td>Set the gain and the data rate</td></tr>
+<tr><td>Microcontroller</td><td>DRDY/DOUT and SCLK</td><td>Data ready and serial read</td></tr>
+</table>
+<h3>The two load cells in hand, at 5 V excitation</h3>
+<table>
+<tr><th></th><th>Rated output (mV/V)</th><th>Zero balance (mV/V)</th><th>Output at rated capacity, load only (mV)</th><th>Calibration factor (N/mV)</th></tr>
+<tr><td>Load cell 1</td><td>0.92</td><td>+0.06</td><td>\(0.92 \times 5 = 4.60\)</td><td>\(196.1 / 4.60 = 42.6\)</td></tr>
+<tr><td>Load cell 2</td><td>1.11</td><td>&minus;0.04</td><td>\(1.11 \times 5 = 5.55\)</td><td>\(196.1 / 5.55 = 35.3\)</td></tr>
+</table>
+<h3>The program, for one grip-force reading</h3>
+<ol class="steps">
+<li>Select channel 1. Wait for the filter to settle. Read the code and convert it to millivolts.</li>
+<li>Select channel 2. Wait for the filter to settle. Read the code and convert it to millivolts.</li>
+<li>Subtract each channel's tare value, stored with the handle unloaded.</li>
+<li>Multiply each result by that load cell's calibration factor, to get two forces.</li>
+<li>Add the two forces. The sum is the grip force.</li>
+</ol>
+<h2 id="datarate"><span class="n">5</span>The data rate</h2>
+<div class="todo">Text to be written.</div>
+<h3>Calculation</h3>
+<table>
+<tr><th>Data rate (SPS)</th><th>Settling after a channel change (s)</th><th>Time for one grip reading (s)</th><th>Grip readings per second</th><th>Meets 5 per second?</th></tr>
+<tr><td>10</td><td>0.401</td><td>\(2 \times 0.401 = 0.802\)</td><td>\(1 / 0.802 = 1.2\)</td><td>No</td></tr>
+<tr><td>80</td><td>0.051</td><td>\(2 \times 0.051 = 0.102\)</td><td>\(1 / 0.102 = 9.8\)</td><td>Yes</td></tr>
+</table>
+<p>The data rate is 80 SPS.</p>
+<h2 id="range"><span class="n">6</span>The signal range and the input limits</h2>
+<div class="todo">Text to be written.</div>
+<h3>Any load cell the manufacturer may ship, from 0 N to 150 N</h3>
+<ol class="steps">
+<li>Zero balance: \(\pm 0.1\ \text{mV/V} \times 5\ \text{V} = \pm 0.50\ \text{mV}\), at every force.</li>
+<li>Largest output due to the load at 150 N: \(1.15\ \text{mV/V} \times 5\ \text{V} \times 150 / 196.1 = 4.40\ \text{mV}\).</li>
+<li>Lowest output: no load, most negative zero balance, \(&minus;0.50\ \text{mV}\).</li>
+<li>Highest output: 150 N, largest rated output, most positive zero balance, \(0.50 + 4.40 = +4.90\ \text{mV}\).</li>
+<li>At the full rated capacity the highest output would be \(0.50 + 1.15 \times 5 = 6.25\ \text{mV}\).</li>
+</ol>
+<h3>The two load cells in hand</h3>
+<table>
+<tr><th></th><th>Output at 0 N (mV)</th><th>Output due to 150 N (mV)</th><th>Output at 150 N (mV)</th></tr>
+<tr><td>Load cell 1</td><td>\(+0.06 \times 5 = +0.30\)</td><td>\(0.92 \times 5 \times 0.7648 = 3.52\)</td><td>\(+0.30 + 3.52 = 3.82\)</td></tr>
+<tr><td>Load cell 2</td><td>\(-0.04 \times 5 = -0.20\)</td><td>\(1.11 \times 5 \times 0.7648 = 4.24\)</td><td>\(-0.20 + 4.24 = 4.04\)</td></tr>
+</table>
+<h3>The voltage of each input pin</h3>
+<ol class="steps">
+<li>Each bridge output sits at about half the excitation: \(5 / 2 = 2.5\ \text{V}\).</li>
+<li>A difference \(v\) moves one pin up by \(v/2\) and the other down by \(v/2\).</li>
+<li>For the largest difference, 4.90 mV, the pins are at \(2.5 \pm 0.0024\ \text{V}\): 2.5024 V and 2.4976 V.</li>
+</ol>
+<h3>The two limits</h3>
+<table>
+<tr><th>Gain</th><th>Limit 1: difference between the pins</th><th>&minus;0.50 to +4.90 mV inside?</th><th>Limit 2: voltage of each pin</th><th>2.4976 to 2.5024 V inside?</th></tr>
+<tr><td>1</td><td>\(\pm\, 0.5 \times 5 / 1 = \pm 2500.0\) mV</td><td>Yes</td><td>&minus;0.1 V to 5.1 V</td><td>Yes</td></tr>
+<tr><td>2</td><td>\(\pm\, 0.5 \times 5 / 2 = \pm 1250.0\) mV</td><td>Yes</td><td>&minus;0.1 V to 5.1 V</td><td>Yes</td></tr>
+<tr><td>64</td><td>\(\pm\, 0.5 \times 5 / 64 = \pm 39.1\) mV</td><td>Yes</td><td>1.5 V to 3.5 V</td><td>Yes</td></tr>
+<tr><td>128</td><td>\(\pm\, 0.5 \times 5 / 128 = \pm 19.5\) mV</td><td>Yes</td><td>1.5 V to 3.5 V</td><td>Yes</td></tr>
+</table>
+<h2 id="gain"><span class="n">7</span>The gain and the noise</h2>
+<div class="todo">Text to be written.</div>
+<h3>Rms noise of the ADS1232 with its inputs shorted, in nV, from the datasheet</h3>
+<table>
+<tr><th>Data rate</th><th>Gain 1</th><th>Gain 2</th><th>Gain 64</th><th>Gain 128</th></tr>
+<tr><td>10 SPS</td><td>420</td><td>270</td><td>19</td><td>17</td></tr>
+<tr><td>80 SPS</td><td>1360</td><td>850</td><td>48</td><td>44</td></tr>
+</table>
+<h3>Converter noise in newtons, at 80 SPS, nominal rated output</h3>
+<ol class="steps">
+<li>Output at rated capacity: \(1.0\ \text{mV/V} \times 5\ \text{V} = 5.0\ \text{mV}\).</li>
+<li>Calibration factor: \(196.1\ \text{N} / 5.0\ \text{mV} = 39.23\ \text{N/mV}\).</li>
+<li>Noise in newtons = noise in nV \(\times 10^{-6}\ \text{mV/nV} \times 39.23\ \text{N/mV}\).</li>
+</ol>
+<table>
+<tr><th>Gain</th><th>Full-scale input (mV)</th><th>Rms noise (nV)</th><th>Rms noise (N)</th><th>Largest amplified signal (V)</th><th>Fraction of the 5 V code range</th><th>Code step (nV)</th></tr>
+<tr><td>1</td><td>&plusmn; 2500.0</td><td>1360</td><td>0.0533</td><td>\(4.90\ \text{mV} \times 1 = 0.005\)</td><td>0.001</td><td>298.0</td></tr>
+<tr><td>2</td><td>&plusmn; 1250.0</td><td>850</td><td>0.0333</td><td>\(4.90\ \text{mV} \times 2 = 0.010\)</td><td>0.002</td><td>149.0</td></tr>
+<tr><td>64</td><td>&plusmn; 39.1</td><td>48</td><td>0.0019</td><td>\(4.90\ \text{mV} \times 64 = 0.313\)</td><td>0.063</td><td>4.7</td></tr>
+<tr><td>128</td><td>&plusmn; 19.5</td><td>44</td><td>0.0017</td><td>\(4.90\ \text{mV} \times 128 = 0.627\)</td><td>0.125</td><td>2.3</td></tr>
+</table>
+<p>The gain is 128. Converter noise is 44 nV rms, or 0.0017 N on one load cell.</p>
+<h3>The two load cells in hand, at gain 128</h3>
+<table>
+<tr><th></th><th>Calibration factor (N/mV)</th><th>Converter noise (mN)</th><th>Amplified output at 0 N (V)</th><th>Amplified output at 150 N (V)</th><th>Swing (V)</th></tr>
+<tr><td>Load cell 1</td><td>42.6</td><td>\(44 \times 10^{-6} \times 42.6 \times 10^{3} = 1.88\)</td><td>+0.038</td><td>0.489</td><td>0.450</td></tr>
+<tr><td>Load cell 2</td><td>35.3</td><td>\(44 \times 10^{-6} \times 35.3 \times 10^{3} = 1.55\)</td><td>&minus;0.026</td><td>0.518</td><td>0.543</td></tr>
+</table>
+<h3>Thermal noise of the bridge, and the whole system</h3>
+<ol class="steps">
+<li>Noise density of a resistance \(R\): \(\sqrt{4 k T R}\). With \(R = 1050\ \Omega\) and \(T = 298\ \text{K}\), this is \(4.16\ \text{nV}/\sqrt{\text{Hz}}\).</li>
+<li>Noise bandwidth, taken as half the data rate: \(80 / 2 = 40\ \text{Hz}\).</li>
+<li>Bridge noise: \(4.16 \times \sqrt{40} = 26.3\ \text{nV rms}\).</li>
+<li>Converter and bridge together: \(\sqrt{44^2 + 26.3^2} = 51.3\ \text{nV rms}\).</li>
+<li>On one load cell: \(51.3 \times 10^{-6} \times 39.23 = 0.0020\ \text{N}\).</li>
+<li>The grip force is the sum of two load cells with independent noise: \(\sqrt{2} \times 0.0020 = 0.0028\ \text{N}\).</li>
+</ol>
+<h2 id="budget"><span class="n">8</span>The uncertainty budget</h2>
+<div class="todo">Text to be written.</div>
+<h3>Contributions for one load cell</h3>
+<table>
+<tr><th>Contribution</th><th>Datasheet limit</th><th>Distribution assumed</th><th>Standard uncertainty (N)</th><th>From reading to reading</th><th>Share of the variance</th></tr>
+<tr><td>Nonlinearity</td><td>&plusmn; 0.098 N</td><td>Rectangular</td><td>\(0.098 / \sqrt{3} = 0.0566\)</td><td>Fixed</td><td>24.2 %</td></tr>
+<tr><td>Hysteresis</td><td>&plusmn; 0.098 N</td><td>Rectangular</td><td>\(0.098 / \sqrt{3} = 0.0566\)</td><td>Varying</td><td>24.2 %</td></tr>
+<tr><td>Non-repeatability</td><td>&plusmn; 0.098 N</td><td>Rectangular</td><td>\(0.098 / \sqrt{3} = 0.0566\)</td><td>Varying</td><td>24.2 %</td></tr>
+<tr><td>Creep (3 min)</td><td>&plusmn; 0.098 N</td><td>Rectangular</td><td>\(0.098 / \sqrt{3} = 0.0566\)</td><td>Fixed</td><td>24.2 %</td></tr>
+<tr><td>Calibration</td><td></td><td>Normal</td><td>0.0200</td><td>Fixed</td><td>3.0 %</td></tr>
+<tr><td>Noise</td><td></td><td>Normal</td><td>0.0020</td><td>Varying</td><td>0.0 %</td></tr>
+</table>
+<h3>Combined, with rectangular limits</h3>
+<ol class="steps">
+<li>Independent contributions add as squares: \(u_\text{cell}^2 = 0.0566^2 + 0.0566^2 + 0.0566^2 + 0.0566^2 + 0.0200^2 + 0.0020^2\).</li>
+<li>One load cell: \(u_\text{cell} = 0.1150\ \text{N}\).</li>
+<li>Grip force, the sum of two independent load cells: \(u = \sqrt{2} \times 0.1150 = 0.163\ \text{N}\).</li>
+<li>Smallest detectable change: \(2.772 \times 0.163 = 0.45\ \text{N}\). The limits are 0.36 N on \(u\) and 1 N on the change.</li>
+</ol>
+<h3>Combined, with each limit taken as one standard deviation</h3>
+<ol class="steps">
+<li>Each datasheet limit is used as it stands: \(u_\text{cell}^2 = 0.0981^2 + 0.0981^2 + 0.0981^2 + 0.0981^2 + 0.0200^2 + 0.0020^2\).</li>
+<li>One load cell: \(u_\text{cell} = 0.1972\ \text{N}\).</li>
+<li>Grip force, the sum of two independent load cells: \(u = \sqrt{2} \times 0.1972 = 0.279\ \text{N}\).</li>
+<li>Smallest detectable change: \(2.772 \times 0.279 = 0.77\ \text{N}\). The limits are 0.36 N on \(u\) and 1 N on the change.</li>
+</ol>
+<h3>A change between two readings: the varying contributions only</h3>
+<ol class="steps">
+<li>Only the varying contributions are kept: \(u_\text{cell}^2 = 0.0566^2 + 0.0566^2 + 0.0020^2\).</li>
+<li>One load cell: \(u_\text{cell} = 0.0801\ \text{N}\).</li>
+<li>Grip force, the sum of two independent load cells: \(u = \sqrt{2} \times 0.0801 = 0.113\ \text{N}\).</li>
+<li>Smallest detectable change: \(2.772 \times 0.113 = 0.31\ \text{N}\). The limits are 0.36 N on \(u\) and 1 N on the change.</li>
+</ol>
+<h2 id="judge"><span class="n">9</span>Judging the design</h2>
+<div class="todo">Text to be written.</div>
+<table>
+<tr><th>Case</th><th>\(u\) of the grip force (N)</th><th>Smallest detectable change (N)</th><th>Limit on \(u\) (N)</th></tr>
+<tr><td>Rectangular limits</td><td>0.163</td><td>0.45</td><td>0.36</td></tr>
+<tr><td>Limits as standard deviations</td><td>0.279</td><td>0.77</td><td>0.36</td></tr>
+<tr><td>Varying contributions only</td><td>0.113</td><td>0.31</td><td>0.36</td></tr>
+</table>
+<h2 id="refs"><span class="n">10</span>Sources</h2>
+<ul>
+<li>Forsentek, <i>FHD/FHDA load cell datasheet</i>. Supplied with the course material as <code>forsentek-fhd-fhda.pdf</code>.</li>
+<li>Texas Instruments, <i>ADS1232, ADS1234: 24-bit analog-to-digital converter for bridge sensors</i>, document SBAS350H. Supplied as <code>ads1232.pdf</code>.</li>
+</ul>
+<p>Three inputs are assumptions and not datasheet values: the 0.02 N per load cell left by calibration, the noise bandwidth of half the data rate, and the values of the two load cells in hand.</p>
+
+</main>
+</div>
+<div class="foot"><div class="in">&copy; 2026 Sivakumar Balasubramanian &middot; Transducers &amp; Instrumentation, Department of Bioengineering &middot; Christian Medical College Vellore.<br>Released under the <a href="https://github.com/siva82kb/tni-course/blob/main/LICENSE">MIT License</a>, like the rest of the course materials: you may use, copy and adapt these notes, figures and code freely, keeping the copyright notice.</div></div>
+</body>
+</html>
