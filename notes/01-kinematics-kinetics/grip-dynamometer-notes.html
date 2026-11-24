@@ -111,12 +111,16 @@ mjx-container[display="true"] { margin: 14px 0 18px !important; overflow-x: auto
 
 .todo { border: 1px dashed var(--crimson); color: var(--crimson); background: var(--tint); padding: 10px 16px;
         margin: 14px 0 20px; font: 500 14px/1.4 var(--sans); }
+.question { border: 1px solid var(--rule); border-left: 3px solid var(--silver); background: var(--silver-lt);
+            padding: 10px 18px 4px; margin: 14px 0 20px; font-size: 15.5px; }
+.question .qt { font: 600 11px/1.4 var(--sans); text-transform: uppercase; letter-spacing: .1em; color: var(--warmgray); margin-bottom: 4px; }
+.question p { margin: 6px 0 10px; } .question ol, .question ul { margin: 4px 0 10px; }
 .draft { background: var(--crimson); color: #fff; font: 600 13px/1.4 var(--sans); text-align: center; padding: 6px 12px; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
-<div class="draft">Draft. 10 of 10 sections have no text yet.</div>
+<div class="draft">Draft. These notes are still being written.</div>
 <div class="banner"><div class="in"><div><div class="course">Transducers &amp; Instrumentation</div><div class="dept">Department of Bioengineering &middot; Christian Medical College Vellore</div></div><div class="kind">Companion notes</div></div></div>
 <div class="crumbs"><div class="in"><div class="trail"><a href="../../index.html">Course home</a><span class="sep">&rsaquo;</span><a href="../../lectures/01-kinematics-kinetics/kinematics-kinetics.html">Module 2: Kinematics and kinetics</a><span class="sep">&rsaquo;</span><span class="here">Notes: grip dynamometer</span></div><div class="nav"></div></div></div>
 <div class="wrap">
@@ -141,9 +145,20 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   <p class="sub">From two load cells to a grip force and its uncertainty, every step written out</p>
   <div class="meta">Transducers &amp; Instrumentation &middot; Module 2, Kinematics and Kinetics &middot; companion notes to the slides on load cells and the analog front end. Every number on this page is computed by <code>grip_design.py</code> when the page is built.</div>
 </header>
-<div class="todo">Text to be written.</div>
+<div class="question"><div class="qt">The question</div>
+<p>We wish to design the instrumentation for a hand-held grip dynamometer (HHGD) to measure grip force from its two load cells to obtain a number representing the force applied on the HHGD. The handle is cut along its length. The two halves arew connected to each other only through load cells 1 and 2, that are a distance \(L\) apart. We treat the finger and plam halves as rigid.</p>
+<p>We have decided to use the Forsentek FHD load cell and the Texas Instruments ADS1232 analog front end.</p>
+</div>
+<figure class="fig"><img src="grip-handle.svg" alt="A grip handle in two halves, joined through two load cells" style="max-width:560px">
+<figcaption><b>The grip handle.</b> The two halves touch only through load cells 1 and 2. The patient squeezes at a distance \(xL\) from load cell 1.</figcaption></figure>
+<p>For the applied net forcen \(f\) at the location shown in the above fiugure, let the forces on the two load cell 1 and 2 be \(f_1\) and \(f_2\), respectively. Static equilibrium dictate,
+\[ f = f_1 + f_2 \]</p>
+<p>Thus, we can measure grip force by sensing the forces on the two loadcells and summing them.</p>
 <h2 id="requirement"><span class="n">1</span>The requirement</h2>
-<div class="todo">Text to be written.</div>
+<div class="question"><div class="qt">The question</div>
+<p>The instrument must meet the requirements in the table below. The limit on the uncertainty comes from the clinical use. A clinician compares two readings taken weeks apart, and must be able to detect a change of 1 N at the 95 % level. That is, two readings of the same true force must differ by 1 N or more less than 5 % of the time.</p>
+<p>Find the limit that this places on the standard uncertainty \(u\) of one grip-force reading. Assume that the errors of the two readings are independent and normally distributed. Show each step. What would the limit on \(u\) be if you compared one reading with a force that is known exactly? Why are the two limits different?</p>
+</div>
 <table>
 <tr><th>Requirement</th><th>Value</th></tr>
 <tr><td>Largest grip force</td><td>150 N, applied anywhere between the two load cells</td></tr>
@@ -161,7 +176,17 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 <li>Against a force that is known exactly, only one reading varies: \(1.96\,u \le 1\ \text{N}\), so \(u \le 0.51\ \text{N}\).</li>
 </ol>
 <h2 id="loadcell"><span class="n">2</span>The load cell</h2>
-<div class="todo">Text to be written.</div>
+<div class="question"><div class="qt">The question</div>
+<p><strong>Choose the load cell.</strong> What is the largest force that one load cell can carry when the patient squeezes with 150 N? Choose a rated capacity from the datasheet table and justify it. Convert the rated capacity to newtons.</p>
+<p><strong>Read the load cell's datasheet.</strong> Take the six error terms in the datasheet table: rated output tolerance, zero balance, nonlinearity, hysteresis, non-repeatability and creep. For each term, answer the following, in a table.</p>
+<ol>
+<li>Does its size in volts grow with the excitation voltage?</li>
+<li>Does its size in newtons grow with the applied force?</li>
+<li>Is it a fixed constant of one load cell, or does it change from one reading to the next?</li>
+<li>Is it removed by taring, by calibrating the load cell against known loads, or by neither?</li>
+</ol>
+<p>Then give the largest error in newtons, at 150 N on one load cell, if you use the nominal 1.0 mV/V and neither tare nor calibrate.</p>
+</div>
 <h3>Forsentek FHD load cell, from the datasheet</h3>
 <table>
 <tr><th>Parameter</th><th>Value</th><th>Meaning</th></tr>
@@ -207,7 +232,11 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 <tr><td>Temperature shift, zero and span</td><td>&plusmn; 0.02 % of R.O. per &deg;C</td><td>0 N at a fixed 25 &deg;C</td><td>The controlled room</td></tr>
 </table>
 <h2 id="channels"><span class="n">3</span>One channel or two</h2>
-<div class="todo">Text to be written.</div>
+<div class="question"><div class="qt">The question</div>
+<p><strong>Is a single channel possible?</strong> A colleague proposes to wire the two bridges in parallel and read them with a single channel, as in the figure below. If the bridges give outputs \(v_1\) and \(v_2\) and have output resistances \(R_1\) and \(R_2\), the joined output is</p>
+<p>\[v = \frac{v_1 R_2 + v_2 R_1}{R_1 + R_2}.\]</p>
+<p>Show that this is the mean of \(v_1\) and \(v_2\) when the two resistances are equal. Now take the two load cells in hand. The handle is tared, and then calibrated once with the squeeze at the middle. What does the handle report when the patient squeezes with 150 N at \(0.75\,L\) from load cell 1? Compare the error with the requirement, and state your decision.</p>
+</div>
 <figure class="fig"><img src="grip-parallel.svg" alt="Two bridges joined into one converter channel">
 <figcaption><b>The single-channel proposal.</b> Both bridges take the same excitation. Their outputs are joined, positive to positive and negative to negative, and one converter channel reads the joined output.</figcaption></figure>
 <h3>What the joined output is</h3>
@@ -221,7 +250,14 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 <li>The handle reports \(2.070 \times 77.05 = 159.5\ \text{N}\). The error is \(+9.5\ \text{N}\), against a limit of 0.36 N.</li>
 </ol>
 <h2 id="circuit"><span class="n">4</span>The circuit and the program</h2>
-<div class="todo">Text to be written.</div>
+<div class="question"><div class="qt">The question</div>
+<p><strong>Draw the circuit and write the program logic.</strong> Draw the exact circuit diagram of the instrument, from the two load cells to a microcontroller. Show every connection of the bridges' four wires. Show the connection of each ADS1232 pin that you use, among AVDD, AGND, REFP, REFN, AINP1, AINN1, AINP2, AINN2, GAIN1, GAIN0, SPEED and A0, and the lines that go to the microcontroller. You may start from the circuits in the ADS1232 datasheet.</p>
+<ol>
+<li>State the excitation voltage. Explain what is gained by taking the reference from the excitation. What would happen to the reading if the excitation drifted by 1 % with a separate, fixed reference?</li>
+<li>Write the logic of the microcontroller's program that produces one grip-force reading in newtons, as numbered steps or pseudocode. Start from the converter's output codes. Show where the tare and the calibration enter, and how the total grip force is formed.</li>
+<li>The datasheet figures are limits that hold for every load cell the manufacturer ships. You have bought two load cells, and their test certificates give the values in the table below. For each of the two, find the calibration factor in newtons per millivolt of bridge output, at your excitation voltage. By how much do the two factors differ? What does this mean for your program?</li>
+</ol>
+</div>
 <h3>Texas Instruments ADS1232, typical values at 25 &deg;C with AVDD and reference at 5 V</h3>
 <table>
 <tr><th>Parameter</th><th>Value</th><th>Meaning</th></tr>
@@ -268,7 +304,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 <li>Add the two forces. The sum is the grip force.</li>
 </ol>
 <h2 id="datarate"><span class="n">5</span>The data rate</h2>
-<div class="todo">Text to be written.</div>
+<div class="question"><div class="qt">The question</div>
+<p><strong>Data rate.</strong> One grip-force reading needs one settled conversion from each channel. How long does one grip-force reading take at each data rate? Choose the data rate. The two load cells are not read at the same instant. Say when this would matter.</p>
+</div>
 <h3>Calculation</h3>
 <table>
 <tr><th>Data rate (SPS)</th><th>Settling after a channel change (s)</th><th>Time for one grip reading (s)</th><th>Grip readings per second</th><th>Meets 5 per second?</th></tr>
@@ -277,7 +315,15 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 </table>
 <p>The data rate is 80 SPS.</p>
 <h2 id="range"><span class="n">6</span>The signal range and the input limits</h2>
-<div class="todo">Text to be written.</div>
+<div class="question"><div class="qt">The question</div>
+<p><strong>Signal range.</strong> Assume an excitation of 5 V. Each load cell may carry any force from 0 to 150 N. First take any load cell that the manufacturer might ship, with the limits in the datasheet table. Find the range of differential output voltage that it may give, from the lowest possible value to the highest. Then take the two load cells in hand, and find the output of each at 0 N and at 150 N. For all of these cases, find also the voltage on each input pin, measured from AGND.</p>
+<p><strong>Limits.</strong> The ADS1232 places two separate limits on the input of a channel.</p>
+<ul>
+<li>The differential voltage, \(V_\text{AINP} - V_\text{AINN}\), must lie inside the full-scale differential input for the gain in use.</li>
+<li>The voltage on each input pin, measured from AGND, must lie inside the range allowed on each input pin.</li>
+</ul>
+<p>Compare the differential voltages with the first limit, at gain 64 and at gain 128. Compare the pin voltages with the second limit. Is every case inside both limits? Some of the differential voltages are negative. The converter runs from a single 5 V supply. Can it report a negative differential voltage? Explain.</p>
+</div>
 <h3>Any load cell the manufacturer may ship, from 0 N to 150 N</h3>
 <ol class="steps">
 <li>Zero balance: \(\pm 0.1\ \text{mV/V} \times 5\ \text{V} = \pm 0.50\ \text{mV}\), at every force.</li>
@@ -307,7 +353,11 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 <tr><td>128</td><td>\(\pm\, 0.5 \times 5 / 128 = \pm 19.5\) mV</td><td>Yes</td><td>1.5 V to 3.5 V</td><td>Yes</td></tr>
 </table>
 <h2 id="gain"><span class="n">7</span>The gain and the noise</h2>
-<div class="todo">Text to be written.</div>
+<div class="question"><div class="qt">The question</div>
+<p><strong>Gain.</strong> At which of the four gains does the whole signal range fit the full-scale differential input? For each of these gains, read the converter's rms noise at your data rate from the noise table, and convert it into newtons on one load cell. Use the nominal rated output. Choose the gain and give your reason. What fraction of the converter's code range does the amplified signal then use? Does the unused range cost you any resolution? Explain, using the size of one code and the size of the noise.</p>
+<p><strong>Noise from the converter.</strong> The grip force is the sum of two channels. For your gain and data rate, what is the rms noise of the grip force from the converter alone, in newtons?</p>
+<p><strong>Noise of the whole system.</strong> A resistor \(R\) at temperature \(T\) has a thermal noise density of \(\sqrt{4 k_B T R}\), in V/√Hz. Find it for the bridge's output resistance. Do the figures in the noise table include it? Estimate the bridge's rms noise for a bandwidth of half your data rate. Combine it with the converter's noise, and give the rms noise of the grip force for the whole system, in newtons. Which source dominates?</p>
+</div>
 <h3>Rms noise of the ADS1232 with its inputs shorted, in nV, from the datasheet</h3>
 <table>
 <tr><th>Data rate</th><th>Gain 1</th><th>Gain 2</th><th>Gain 64</th><th>Gain 128</th></tr>
@@ -344,7 +394,16 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 <li>The grip force is the sum of two load cells with independent noise: \(\sqrt{2} \times 0.0020 = 0.0028\ \text{N}\).</li>
 </ol>
 <h2 id="budget"><span class="n">8</span>The uncertainty budget</h2>
-<div class="todo">Text to be written.</div>
+<div class="question"><div class="qt">The question</div>
+<p><strong>Uncertainty budget.</strong> Build the uncertainty budget for the reported grip force at 150 N, after tare and after each load cell has been calibrated in the handle. The calibration uses dead weights that leave a standard uncertainty of 0.02 N in each load cell's reading.</p>
+<ol>
+<li>List every contribution that remains, from the load cells and from the converter. For each one that tare or calibration has removed, say so and leave it out.</li>
+<li>The datasheets give limits, such as ± 0.05 %, and not standard deviations. State the distribution you assume within each limit, and convert each limit to a standard uncertainty in newtons.</li>
+<li>Combine the contributions into the standard uncertainty \(u\) of the grip force. State what you assume about how the contributions are related to each other. Compare \(u\) with the limit, and give the smallest change that this instrument can detect at the 95 % level.</li>
+<li>Repeat step 3, but now treat each datasheet limit as if it were one standard deviation. How much of your margin is left? What does this tell you about a budget built from a datasheet?</li>
+<li>Some contributions are the same every time a given load cell carries a given force. Others change from one reading to the next. Sort your contributions into these two groups. Which group cancels when you subtract two readings taken at nearly the same force? Find the smallest detectable change again, using only the group that does not cancel. Then give one situation in which the first group would <em>not</em> cancel, even though the grip force is the same in both readings.</li>
+</ol>
+</div>
 <h3>Contributions for one load cell</h3>
 <table>
 <tr><th>Contribution</th><th>Datasheet limit</th><th>Distribution assumed</th><th>Standard uncertainty (N)</th><th>From reading to reading</th><th>Share of the variance</th></tr>
@@ -377,7 +436,15 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 <li>Smallest detectable change: \(2.772 \times 0.113 = 0.31\ \text{N}\). The limits are 0.36 N on \(u\) and 1 N on the change.</li>
 </ol>
 <h2 id="judge"><span class="n">9</span>Judging the design</h2>
-<div class="todo">Text to be written.</div>
+<div class="question"><div class="qt">The question</div>
+<p><strong>Judge the design.</strong></p>
+<ol>
+<li>Which contribution dominates the budget?</li>
+<li>For each of the following changes, say whether it would reduce the uncertainty, and why: a converter with lower noise, a higher excitation voltage, and averaging ten readings.</li>
+<li>The creep figure is for a load held for 3 min. A grip test lasts about 5 s. What does this suggest about the creep term in your budget, and how would you find out?</li>
+<li>Name one source of error in the finished instrument that neither datasheet covers.</li>
+</ol>
+</div>
 <table>
 <tr><th>Case</th><th>\(u\) of the grip force (N)</th><th>Smallest detectable change (N)</th><th>Limit on \(u\) (N)</th></tr>
 <tr><td>Rectangular limits</td><td>0.163</td><td>0.45</td><td>0.36</td></tr>
