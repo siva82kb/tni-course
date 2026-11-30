@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="https://cdn.plot.ly/plotly-2.32.0.min.js" charset="utf-8"></script>
+<!--
+  Mid-term 2026 Fall, question 3(e): how the error from a bumped camera depends on
+  the angle between the two rays. Embedded in the worked answer of midterm.md.
+
+  Same lab, cameras and marker as Figure 1 (tikz/midterm-cameras.tex), in metres:
+    P = (-0.36, 2.02), camera 2 pinhole O2 = (-1.96, 0.82), 2.00 m from P,
+    camera 2 axes z = (0.6, 0.8), x = (0.8, -0.6).
+  Camera 2 is turned by +delta about its pinhole and the old calibration is kept.
+  The system then casts, from the pixel where P lands, the true ray O2 -> P turned
+  by -delta: the dotted orange line, every point it could estimate for P.
+  Camera 1 moves on a circle about P of radius |P - O1| = 2.04 m (its Figure 1
+  position) and always points at P. Its ray is correct, so the estimate P' is
+  where camera 1's ray meets the dotted line.
+  theta is the angle at P between the two rays (Figure 1: 95 deg). The dotted line
+  passes 2 sin(delta) from P, so |P' - P| is about 2 sin(delta) / sin(theta). The
+  code intersects the two lines directly and does not use this formula.
+  The error curve is not symmetric about 90 deg: the dotted ray is a rotation
+  about O2, not a parallel shift, so its distance from camera 1's ray differs on
+  the two sides. 2 sin(delta)/sin(theta) is only the first-order estimate.
+  delta is drawn as 1, 5 or 15 deg (selector). The readout and the plot always use
+  the true 1 deg.
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif; background: #fff; color: #2D3748;
+    padding: 0.5rem 0.8rem 0.3rem; display: flex; flex-direction: column; gap: 0.35rem;
+  }
+  #controls { display: flex; align-items: center; justify-content: center; gap: 1rem; font-size: 0.75rem; flex-wrap: wrap; }
+  .ctrl { display: flex; align-items: center; gap: 0.3rem; }
+  .ctrl label { color: #718096; font-weight: 600; white-space: nowrap; }
+  input[type="range"] { width: 170px; cursor: pointer; accent-color: #C0392B; }
+  .val { font-weight: 700; min-width: 2.4rem; color: #C0392B; }
+  .seg button { padding: 0.15rem 0.55rem; font-size: 0.75rem; font-weight: 600; border: 1px solid #CBD5E0;
+                background: #fff; color: #4A5568; cursor: pointer; }
+  .seg button:first-child { border-radius: 4px 0 0 4px; }
+  .seg button:last-child { border-radius: 0 4px 4px 0; }
+  .seg button + button { border-left: none; }
+  .seg button.on { background: #4A5568; color: #fff; border-color: #4A5568; }
+  #main { flex: 1; min-height: 0; display: flex; gap: 0.6rem; }
+  #geo { flex: 1.45; min-width: 0; }
+  #geo svg { width: 100%; height: 100%; display: block; }
+  #plot { flex: 1; min-width: 0; }
+  .readout { display: flex; gap: 1.6rem; font-size: 0.78rem; justify-content: center; flex-wrap: wrap; padding-bottom: 0.1rem; }
+  .readout span { color: #718096; }
+  .readout strong { font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div id="controls">
+  <div class="ctrl">
+    <label>Move camera 1: angle at P between the rays</label>
+    <input type="range" id="th-slider" min="15" max="165" step="1" value="95">
+    <span id="th-val" class="val">95°</span>
+  </div>
+  <div class="ctrl">
+    <label>Turn drawn as</label>
+    <div class="seg">
+      <button data-d="1">1°</button><button data-d="5" class="on">5°</button><button data-d="15">15°</button>
+    </div>
+  </div>
+</div>
+
+<div id="main">
+  <div id="geo"></div>
+  <div id="plot"></div>
+</div>
+
+<div class="readout">
+  <div><span>Angle at P: </span><strong id="ro-th" style="color:#C0392B">—</strong></div>
+  <div><span>Error for the true 1° turn: </span><strong id="ro-err" style="color:#D69E2E">—</strong></div>
+</div>
+
+<script>
+const P  = [-0.36, 2.02];
+const O2 = [-1.96, 0.82];
+const Z2 = [0.6, 0.8], X2 = [0.8, -0.6];
+const R1 = Math.hypot(1.0 - P[0], 0.5 - P[1]);           // 2.04 m, camera 1 in Figure 1
+const BETA2 = Math.atan2(O2[1] - P[1], O2[0] - P[0]);     // direction P -> O2
+const F_IMG = 0.60, HALF = 0.48;                          // enlarged camera triangles, as in Figure 1
+const VIEW = { x0: -2.7, x1: 2.1, z0: -0.35, z1: 3.25 };
+
+let drawDeg = 5;
+
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const mul = (a, k) => [a[0] * k, a[1] * k];
+const norm = a => Math.hypot(a[0], a[1]);
+const unit = a => mul(a, 1 / norm(a));
+const rot = (a, t) => [Math.cos(t) * a[0] - Math.sin(t) * a[1], Math.sin(t) * a[0] + Math.cos(t) * a[1]];
+const rad = d => d * Math.PI / 180;
+
+// intersection of the lines p + s u and q + t v
+function meet(p, u, q, v) {
+  const det = u[0] * (-v[1]) - u[1] * (-v[0]);
+  if (Math.abs(det) < 1e-12) return null;
+  const w = sub(q, p);
+  const s = (w[0] * (-v[1]) - w[1] * (-v[0])) / det;
+  return add(p, mul(u, s));
+}
+function camera1(thetaDeg) {
+  const a = BETA2 + rad(thetaDeg);
+  const O1 = add(P, [R1 * Math.cos(a), R1 * Math.sin(a)]);
+  const z = unit(sub(P, O1));
+  const x = [z[1], -z[0]];                                  // z turned by -90 deg, as in Figure 1
+  return { O1, z, x };
+}
+// estimate P' for camera 1 at theta and camera 2 turned by delta
+function estimate(thetaDeg, deltaDeg) {
+  const c1 = camera1(thetaDeg);
+  const wrong = rot(unit(sub(P, O2)), -rad(deltaDeg));      // the ray the old calibration casts
+  return { c1, wrong, Pe: meet(c1.O1, c1.z, O2, wrong) };
+}
+
+// ---- drawing ------------------------------------------------------------------------
+function svgOf(w, h) {
+  const k = Math.min(w / (VIEW.x1 - VIEW.x0), h / (VIEW.z1 - VIEW.z0));
+  const ox = (w - k * (VIEW.x1 - VIEW.x0)) / 2, oy = (h - k * (VIEW.z1 - VIEW.z0)) / 2;
+  const X = p => (ox + (p[0] - VIEW.x0) * k).toFixed(1);
+  const Y = p => (oy + (VIEW.z1 - p[1]) * k).toFixed(1);
+  return { k, X, Y };
+}
+
+function update() {
+  const geo = document.getElementById('geo');
+  const W = geo.clientWidth, H = geo.clientHeight;
+  if (W < 50 || H < 50) return;                             // hidden inside a closed answer fold
+  const th = parseInt(document.getElementById('th-slider').value);
+  document.getElementById('th-val').textContent = th + '°';
+
+  const { k, X, Y } = svgOf(W, H);
+  const pt = p => `${X(p)},${Y(p)}`;
+  const line = (a, b, st) => `<line x1="${X(a)}" y1="${Y(a)}" x2="${X(b)}" y2="${Y(b)}" ${st}/>`;
+  const dot = (p, r, st) => `<circle cx="${X(p)}" cy="${Y(p)}" r="${r}" ${st}/>`;
+  const text = (p, s, st, dx = 0, dy = 0) => `<text x="${(+X(p) + dx).toFixed(1)}" y="${(+Y(p) + dy).toFixed(1)}" ${st}>${s}</text>`;
+  let g = '';
+
+  // grid, 0.5 m
+  for (let x = -2.5; x <= 2.0 + 1e-9; x += 0.5) g += line([x, VIEW.z0], [x, VIEW.z1], 'stroke="#E2E8F0" stroke-width="0.7"');
+  for (let z = 0; z <= 3.0 + 1e-9; z += 0.5) g += line([VIEW.x0, z], [VIEW.x1, z], 'stroke="#E2E8F0" stroke-width="0.7"');
+
+  // camera 1's path: arc of the circle about P, theta from 15 to 165 deg
+  let arc = '';
+  for (let t = 15; t <= 165; t += 2) arc += (arc ? ' L ' : 'M ') + pt(camera1(t).O1);
+  g += `<path d="${arc}" fill="none" stroke="#C0392B" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="2 4"/>`;
+  g += text(camera1(160).O1, 'Path of camera 1', 'fill="#C0392B" fill-opacity="0.7" font-size="11" text-anchor="end"', -8, -4);
+
+  // camera 2: as calibrated (solid) and after the bump (light, dashed)
+  const tri = (O, z, x, st) => `<polygon points="${pt(O)} ${pt(add(add(O, mul(z, F_IMG)), mul(x, -HALF)))} ${pt(add(add(O, mul(z, F_IMG)), mul(x, HALF)))}" ${st}/>`;
+  const imgLine = (O, z, x, st) => line(add(add(O, mul(z, F_IMG)), mul(x, -HALF)), add(add(O, mul(z, F_IMG)), mul(x, HALF)), st);
+  const d = rad(drawDeg), Z2b = rot(Z2, d), X2b = rot(X2, d);
+  g += tri(O2, Z2b, X2b, 'fill="#2F855A" fill-opacity="0.05" stroke="#2F855A" stroke-opacity="0.5" stroke-width="0.8" stroke-dasharray="4 3"');
+  g += imgLine(O2, Z2b, X2b, 'stroke="#2F855A" stroke-opacity="0.5" stroke-width="2.5" stroke-dasharray="5 3"');
+  g += tri(O2, Z2, X2, 'fill="#2F855A" fill-opacity="0.12" stroke="#2F855A" stroke-opacity="0.7" stroke-width="0.8"');
+  g += imgLine(O2, Z2, X2, 'stroke="#2F855A" stroke-width="2.5"');
+
+  // camera 1 at its current place, pointing at P
+  const { c1, wrong, Pe } = estimate(th, drawDeg);
+  g += tri(c1.O1, c1.z, c1.x, 'fill="#C0392B" fill-opacity="0.10" stroke="#C0392B" stroke-opacity="0.7" stroke-width="0.8"');
+  g += imgLine(c1.O1, c1.z, c1.x, 'stroke="#C0392B" stroke-width="2.5"');
+
+  // rays: camera 1 (through P and on), camera 2's true ray, and the dotted wrong ray
+  g += line(c1.O1, add(P, mul(c1.z, 1.2)), 'stroke="#2D3748" stroke-width="0.9"');
+  g += line(O2, P, 'stroke="#2D3748" stroke-width="0.9"');
+  g += line(O2, add(O2, mul(wrong, 4.5)), 'stroke="#D69E2E" stroke-width="2" stroke-dasharray="1.5 4" stroke-linecap="round"');
+
+  // pinholes and labels
+  g += dot(O2, 4, 'fill="#2F855A"') + text(O2, 'Camera 2', 'fill="#2F855A" font-size="12" text-anchor="end"', -6, 14);
+  g += dot(c1.O1, 4, 'fill="#C0392B"') + text(c1.O1, 'Camera 1', 'fill="#C0392B" font-size="12"', 7, 14);
+
+  // the marker, the estimate and the error
+  g += dot(P, 5, 'fill="#2D3748"') + text(P, 'P', 'fill="#2D3748" font-size="13" font-style="italic" text-anchor="end"', -7, -6);
+  if (Pe) {
+    g += line(P, Pe, 'stroke="#D69E2E" stroke-width="2.5"');
+    g += dot(Pe, 5, 'fill="#fff" stroke="#D69E2E" stroke-width="2"');
+    g += text(Pe, "Estimated P′", 'fill="#B7791F" font-size="12"', 8, -6);
+  }
+  g += text([VIEW.x0, VIEW.z0], `Turn drawn as ${drawDeg}°. Dotted: every point the bumped camera 2 could report for P.`,
+            'fill="#718096" font-size="10.5"', 6, -6);
+
+  geo.innerHTML = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, system-ui, sans-serif">${g}</svg>`;
+
+  // ---- readout and plot, always for the true 1 deg ----------------------------------
+  const err1 = norm(sub(estimate(th, 1).Pe, P)) * 1000;
+  document.getElementById('ro-th').textContent = th + '°';
+  document.getElementById('ro-err').textContent = err1.toFixed(0) + ' mm';
+
+  const ths = [], errs = [];
+  for (let t = 15; t <= 165; t += 1) { ths.push(t); errs.push(norm(sub(estimate(t, 1).Pe, P)) * 1000); }
+  const plotDiv = document.getElementById('plot');
+  Plotly.react(plotDiv, [
+    { x: ths, y: errs, type: 'scatter', mode: 'lines', line: { color: '#D69E2E', width: 2 }, hoverinfo: 'skip' },
+    { x: [th], y: [err1], type: 'scatter', mode: 'markers', marker: { color: '#C0392B', size: 9 },
+      hovertemplate: '%{x}°: %{y:.0f} mm<extra></extra>' },
+  ], {
+    height: plotDiv.clientHeight, margin: { l: 48, r: 8, t: 26, b: 40 }, showlegend: false,
+    xaxis: { range: [10, 170], tickvals: [30, 60, 90, 120, 150], showgrid: false, linecolor: '#CBD5E0', zeroline: false,
+             title: { text: 'Angle at P between the rays (°)', font: { size: 11, color: '#4A5568' } }, tickfont: { size: 10, color: '#4A5568' } },
+    yaxis: { range: [0, 160], showgrid: true, gridcolor: '#EDF2F7', linecolor: '#CBD5E0', zeroline: false,
+             title: { text: 'Error in P (mm)', font: { size: 11, color: '#4A5568' } }, tickfont: { size: 10, color: '#4A5568' } },
+    annotations: [{ xref: 'paper', yref: 'paper', x: 0, y: 1.0, xanchor: 'left', yanchor: 'bottom', showarrow: false,
+                    text: 'Error for the true 1° turn', font: { size: 11, color: '#4A5568' } }],
+    plot_bgcolor: '#fff', paper_bgcolor: '#fff', font: { family: 'Segoe UI, system-ui, sans-serif' },
+  }, { displayModeBar: false, responsive: true });
+}
+
+document.getElementById('th-slider').addEventListener('input', update);
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b));
+  drawDeg = parseInt(b.dataset.d); update();
+}));
+window.addEventListener('resize', update);
+new ResizeObserver(update).observe(document.getElementById('main'));   // draws when the answer fold opens
+update();
+</script>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="https://cdn.plot.ly/plotly-2.32.0.min.js" charset="utf-8"></script>
+<!--
+  Mid-term 2026 Fall, question 1(d): how many readings bring the standard error
+  of the mean down to 0.1 N? Embedded in the worked answer of midterm.md.
+
+  Parent: Gaussian, mu = 198.2 N and sigma = 0.657 N, the dynamometer's sample
+  mean and SD from the six readings of part (a). The simulation takes these as
+  the true values. 1000 sets of N readings are drawn.
+    Top panel     the parent PDF and the N readings of set 1.
+    Bottom panel  histogram of the 1000 set means, the curve N(mu, sigma/sqrt(N)),
+                  and three bars:
+                    crimson  mu +/- sigma/sqrt(N)      true standard error
+                    gray     mu +/- 0.1 N              the study's requirement
+                    green    mean +/- alpha of set 1   what one experiment reports
+  Readouts: true SE (and whether it meets 0.1 N), SD of the 1000 means, alpha of
+  set 1, and the fraction of the 1000 sets whose mean +/- alpha contains mu.
+  That fraction is ~68% only for large N, because alpha is itself estimated.
+
+  Random numbers come from a fixed pool of 1000 x NMAX standard normals, so set k
+  at N readings is the first N values of row k: moving the slider adds readings
+  to each set instead of drawing new ones. Resample draws a new pool.
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #ffffff; color: #2D3748;
+    padding: 0.5rem 0.8rem 0.3rem;
+    display: flex; flex-direction: column; gap: 0.35rem;
+  }
+  #controls {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0.9rem; font-size: 0.75rem; flex-wrap: wrap;
+  }
+  .ctrl { display: flex; align-items: center; gap: 0.3rem; }
+  .ctrl label { color: #718096; font-weight: 600; white-space: nowrap; }
+  input[type="range"] { width: 120px; cursor: pointer; accent-color: #C05621; }
+  .val { font-weight: 700; min-width: 1.6rem; color: #C05621; }
+  .btn {
+    padding: 0.15rem 0.55rem; font-size: 0.75rem; font-weight: 600;
+    border: 1px solid #CBD5E0; background: #fff; color: #4A5568; cursor: pointer; border-radius: 4px;
+  }
+  .btn:hover { border-color: #C05621; color: #C05621; }
+  .seg button {
+    padding: 0.15rem 0.6rem; font-size: 0.75rem; font-weight: 600;
+    border: 1px solid #CBD5E0; background: #fff; color: #4A5568; cursor: pointer;
+  }
+  .seg button:first-child { border-radius: 4px 0 0 4px; }
+  .seg button:last-child  { border-radius: 0 4px 4px 0; border-left: none; }
+  .seg button.on { background: #4A5568; color: #fff; border-color: #4A5568; }
+  #resample-btn {
+    padding: 0.15rem 0.7rem; background: #2B6CB0; color: #fff;
+    border: none; border-radius: 4px; font-size: 0.75rem; font-weight: 600; cursor: pointer;
+  }
+  #resample-btn:hover { background: #2c5282; }
+  #plot { flex: 1; min-height: 0; }
+  .readout {
+    display: flex; gap: 1.4rem; font-size: 0.75rem;
+    justify-content: center; padding-bottom: 0.1rem; flex-wrap: wrap;
+  }
+  .readout span { color: #718096; }
+  .r-true { color: #A51C30 !important; font-weight: 700; }
+  .r-mc   { color: #2B6CB0 !important; font-weight: 700; }
+  .r-est  { color: #2F855A !important; font-weight: 700; }
+  .r-cov  { color: #2D3748 !important; font-weight: 700; }
+  .ok  { color: #2F855A; font-weight: 700; }
+  .bad { color: #A51C30; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div id="controls">
+  <div class="ctrl">
+    <label>Readings per set N</label>
+    <input type="range" id="n-slider" min="2" max="100" step="1" value="6">
+    <span id="n-val" class="val">6</span>
+    <button class="btn" id="n6">N = 6</button>
+    <button class="btn" id="n44">N = 44</button>
+  </div>
+  <div class="ctrl">
+    <label>Axis</label>
+    <div class="seg">
+      <button id="z-parent" class="on">Parent scale</button><button id="z-means">Zoom to means</button>
+    </div>
+  </div>
+  <div class="ctrl">
+    <button id="resample-btn">Resample</button>
+  </div>
+</div>
+
+<div id="plot"></div>
+
+<div class="readout">
+  <div><span>True SE &sigma;/&radic;N: </span><strong class="r-true" id="ro-true">—</strong> <span id="ro-req"></span></div>
+  <div><span>SD of the 1000 means: </span><strong class="r-mc" id="ro-mc">—</strong></div>
+  <div><span>Set 1 estimate &alpha;: </span><strong class="r-est" id="ro-est">—</strong></div>
+  <div><span>Sets whose mean &plusmn; &alpha; contains &mu;: </span><strong class="r-cov" id="ro-cov">—</strong></div>
+</div>
+
+<script>
+const NMAX = 100, SETS = 1000;
+const MU = 198.2, SIGMA = 0.657, REQ = 0.1;     // N; from part (a), taken as true
+
+const state = { zoom: false, seed: 7 };
+let pool = null;
+
+function mulberry32(a) {
+  return () => {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function makePool(seed) {
+  const rng = mulberry32(seed);
+  const g = new Float64Array(SETS * NMAX);
+  for (let i = 0; i < g.length; i += 2) {
+    const u1 = Math.max(rng(), 1e-12), u2 = rng();
+    const r = Math.sqrt(-2 * Math.log(u1));
+    g[i] = r * Math.cos(2 * Math.PI * u2);
+    g[i + 1] = r * Math.sin(2 * Math.PI * u2);
+  }
+  return g;
+}
+function gaussPDF(x, mu, s) {
+  return Math.exp(-0.5 * ((x - mu) / s) ** 2) / (s * Math.sqrt(2 * Math.PI));
+}
+function linspace(a, b, n) {
+  return Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
+}
+
+const cfg = { displayModeBar: false, responsive: true };
+const axisFont = { color: '#4A5568', size: 11 };
+const titleFont = { size: 12, color: '#4A5568' };
+const PLO = MU - 3.6 * SIGMA, PHI = MU + 3.6 * SIGMA;
+
+function update() {
+  const plotDiv = document.getElementById('plot');
+  if (plotDiv.clientHeight < 50) return;            // hidden inside a closed answer fold
+  const N = parseInt(document.getElementById('n-slider').value);
+  document.getElementById('n-val').textContent = N;
+  const se = SIGMA / Math.sqrt(N);
+
+  const means = new Float64Array(SETS);
+  let covered = 0, set1 = null;
+  for (let k = 0; k < SETS; k++) {
+    let s = 0, ss = 0;
+    const off = k * NMAX;
+    for (let i = 0; i < N; i++) { const d = SIGMA * pool[off + i]; s += d; ss += d * d; }
+    const md = s / N;                                // deviation of the mean from mu
+    const sd = Math.sqrt(Math.max(ss - N * md * md, 0) / (N - 1));
+    const alpha = sd / Math.sqrt(N);
+    means[k] = MU + md;
+    if (Math.abs(md) <= alpha) covered++;
+    if (k === 0) set1 = { m: MU + md, alpha, xs: Array.from(pool.subarray(0, N), v => MU + SIGMA * v) };
+  }
+  let mm = 0; for (const m of means) mm += m; mm /= SETS;
+  let vv = 0; for (const m of means) vv += (m - mm) ** 2;
+  const sdMeans = Math.sqrt(vv / (SETS - 1));
+
+  document.getElementById('ro-true').textContent = se.toFixed(3) + ' N';
+  const req = document.getElementById('ro-req');
+  req.textContent = se <= REQ ? '(meets 0.1 N)' : '(above 0.1 N)';
+  req.className = se <= REQ ? 'ok' : 'bad';
+  document.getElementById('ro-mc').textContent = sdMeans.toFixed(3) + ' N';
+  document.getElementById('ro-est').textContent = set1.alpha.toFixed(3) + ' N';
+  document.getElementById('ro-cov').textContent = (100 * covered / SETS).toFixed(1) + '%';
+
+  // top panel: parent PDF and the readings of set 1
+  const xP = linspace(PLO, PHI, 721);
+  const parentPDF = xP.map(x => gaussPDF(x, MU, SIGMA));
+  const parentPeak = Math.max(...parentPDF);
+
+  // bottom panel: histogram of the means, theory, and the three bars
+  const lo = MU - 4.5 * se, hi = MU + 4.5 * se;
+  const xT = linspace(lo, hi, 400);
+  const theo = xT.map(x => gaussPDF(x, MU, se));
+  const peak = Math.max(...theo);
+  const yTop = peak * 1.55;
+  const yTrue = peak * 1.44, yReq = peak * 1.31, yEst = peak * 1.18;
+  const xRange2 = state.zoom ? [Math.min(lo, MU - 1.6 * REQ), Math.max(hi, MU + 1.6 * REQ)] : [PLO, PHI];
+
+  const bar = (x, y, half, color, name, dash) => ({
+    x: [x], y: [y], type: 'scatter', mode: 'markers',
+    marker: { color, size: 7, symbol: dash ? 'line-ns' : 'circle', line: { color, width: 2 } },
+    error_x: { type: 'constant', value: half, color, thickness: 2, width: 5 },
+    name, xaxis: 'x2', yaxis: 'y2',
+    hovertemplate: name + ': %{x:.3f} ± ' + half.toFixed(3) + ' N<extra></extra>',
+  });
+
+  const traces = [
+    { x: xP, y: parentPDF, type: 'scatter', mode: 'lines',
+      line: { color: '#4A5568', width: 1.5 }, name: 'Parent distribution',
+      xaxis: 'x', yaxis: 'y', hoverinfo: 'skip' },
+    { x: set1.xs, y: set1.xs.map(() => parentPeak * 0.08), type: 'scatter', mode: 'markers',
+      marker: { symbol: 'line-ns-open', size: 10, color: '#2F855A', line: { width: 1.5 } },
+      name: `Set 1: ${N} readings`, xaxis: 'x', yaxis: 'y',
+      hovertemplate: 'Reading = %{x:.3f} N<extra></extra>' },
+
+    { x: Array.from(means), type: 'histogram', histnorm: 'probability density',
+      xbins: { start: lo, end: hi, size: se / 4 },
+      marker: { color: 'rgba(43,108,176,0.30)', line: { color: '#2B6CB0', width: 0.6 } },
+      name: '1000 set means', xaxis: 'x2', yaxis: 'y2',
+      hovertemplate: 'Mean = %{x:.3f} N<extra></extra>' },
+    { x: xT, y: theo, type: 'scatter', mode: 'lines',
+      line: { color: '#A51C30', width: 1.6, dash: 'dot' }, name: 'N(μ, σ/√N)',
+      xaxis: 'x2', yaxis: 'y2', hoverinfo: 'skip' },
+    bar(MU, yTrue, se, '#A51C30', 'μ ± σ/√N'),
+    bar(MU, yReq, REQ, '#A0AEC0', 'Required: μ ± 0.1 N', true),
+    bar(set1.m, yEst, set1.alpha, '#2F855A', 'Set 1: mean ± α'),
+  ];
+
+  const layout = {
+    height: plotDiv.clientHeight,
+    margin: { l: 52, r: 12, t: 26, b: 42 },
+    xaxis: { domain: [0, 1], anchor: 'y', range: [PLO, PHI], showgrid: false,
+             linecolor: '#CBD5E0', zeroline: false, tickfont: axisFont },
+    yaxis: { domain: [0.74, 1], range: [0, parentPeak * 1.25],
+             title: { text: 'Density', font: titleFont },
+             showgrid: false, linecolor: '#CBD5E0', zeroline: false, tickfont: axisFont, nticks: 3 },
+    xaxis2: { domain: [0, 1], anchor: 'y2', range: xRange2, showgrid: false,
+              title: { text: 'Force (N)', font: titleFont },
+              linecolor: '#CBD5E0', zeroline: false, tickfont: axisFont },
+    yaxis2: { domain: [0, 0.6], range: [0, yTop],
+              title: { text: 'Density of means', font: titleFont },
+              showgrid: false, linecolor: '#CBD5E0', zeroline: false, tickfont: axisFont },
+    shapes: [
+      { type: 'line', xref: 'x2', yref: 'y2', x0: MU, x1: MU, y0: 0, y1: yTop,
+        line: { color: '#A51C30', width: 1, dash: 'dot' } },
+    ],
+    annotations: [
+      { xref: 'paper', yref: 'paper', x: 0, y: 1.0, yanchor: 'bottom', xanchor: 'left',
+        text: 'Parent distribution, μ = 198.2 N, σ = 0.657 N. <span style="color:#2F855A">Ticks: the readings of set 1</span>', showarrow: false,
+        font: { size: 11, color: '#4A5568' } },
+      { xref: 'paper', yref: 'paper', x: 0, y: 0.6, yanchor: 'bottom', xanchor: 'left',
+        text: `Histogram: means of 1000 sets of N = ${N} readings. <span style="color:#A51C30">Dotted: N(μ, σ/√N)</span>`, showarrow: false,
+        font: { size: 11, color: '#4A5568' } },
+      ...[[yTrue, '#A51C30', 'True: μ ± σ/√N'], [yReq, '#718096', 'Required: μ ± 0.1 N'],
+          [yEst, '#2F855A', 'Set 1: mean ± α']].map(([y, color, text]) => ({
+        xref: 'paper', yref: 'y2', x: 0.01, y, xanchor: 'left', yanchor: 'middle',
+        text, showarrow: false, font: { size: 11, color } })),
+    ],
+    plot_bgcolor: '#ffffff', paper_bgcolor: '#ffffff',
+    showlegend: false, barmode: 'overlay',
+    hovermode: 'closest',
+    font: { family: 'Segoe UI, system-ui, sans-serif' },
+  };
+
+  Plotly.react('plot', traces, layout, cfg);
+}
+
+function setSeg(onId, offId) {
+  document.getElementById(onId).classList.add('on');
+  document.getElementById(offId).classList.remove('on');
+}
+function setN(n) { document.getElementById('n-slider').value = n; update(); }
+document.getElementById('n6').addEventListener('click', () => setN(6));
+document.getElementById('n44').addEventListener('click', () => setN(44));
+document.getElementById('z-parent').addEventListener('click', () => { state.zoom = false; setSeg('z-parent', 'z-means'); update(); });
+document.getElementById('z-means').addEventListener('click',  () => { state.zoom = true;  setSeg('z-means', 'z-parent'); update(); });
+document.getElementById('n-slider').addEventListener('input', update);
+document.getElementById('resample-btn').addEventListener('click', () => {
+  state.seed = (state.seed * 1664525 + 1013904223) >>> 0;
+  pool = makePool(state.seed);
+  update();
+});
+window.addEventListener('resize', update);
+new ResizeObserver(update).observe(document.getElementById('plot'));   // draws when the answer fold opens
+
+pool = makePool(state.seed);
+update();
+</script>
+</body>
+</html>

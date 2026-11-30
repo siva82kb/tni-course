@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="https://cdn.plot.ly/plotly-2.32.0.min.js" charset="utf-8"></script>
+<!--
+  Mid-term 2026 Fall, question 1(g): the uncertainty of the knee moment M = F d.
+  Embedded in the worked answer of midterm.md.
+
+  F ~ N(250 N, 5 N) and d ~ N(0.300 m, 0.012 m), independent. The +/- values of
+  the question are read as standard deviations, as the root-sum-square assumes.
+  n pairs are drawn (slider, 100 to 10,000). Top: the parent PDF of F and of d
+  with the drawn values as ticks. Bottom: histogram of the n products M = F d.
+  Readouts: the sample mean and sample SD of M, to compare with the derived
+  75.0 +/- 3.35 N m in the answer. No theoretical curve is drawn for M, by
+  Siva's choice. (For the record: the exact SD of a product of independent
+  Gaussians is sqrt(d^2 sF^2 + F^2 sd^2 + sF^2 sd^2) = 3.355 N m, against
+  3.354 N m to first order. The difference is invisible here.)
+
+  The draws come from a fixed pool of 10,000 pairs, so moving the slider adds
+  pairs instead of drawing new ones. Resample draws a new pool.
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #ffffff; color: #2D3748;
+    padding: 0.5rem 0.8rem 0.3rem;
+    display: flex; flex-direction: column; gap: 0.35rem;
+  }
+  #controls {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0.9rem; font-size: 0.75rem; flex-wrap: wrap;
+  }
+  .ctrl { display: flex; align-items: center; gap: 0.3rem; }
+  .ctrl label { color: #718096; font-weight: 600; white-space: nowrap; }
+  input[type="range"] { width: 150px; cursor: pointer; accent-color: #C05621; }
+  .val { font-weight: 700; min-width: 2.6rem; color: #C05621; }
+  #resample-btn {
+    padding: 0.15rem 0.7rem; background: #2B6CB0; color: #fff;
+    border: none; border-radius: 4px; font-size: 0.75rem; font-weight: 600; cursor: pointer;
+  }
+  #resample-btn:hover { background: #2c5282; }
+  #plot { flex: 1; min-height: 0; }
+  .readout {
+    display: flex; gap: 1.8rem; font-size: 0.8rem;
+    justify-content: center; padding-bottom: 0.1rem; flex-wrap: wrap;
+  }
+  .readout span { color: #718096; }
+  .readout strong { color: #2B6CB0; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div id="controls">
+  <div class="ctrl">
+    <label>Number of points</label>
+    <input type="range" id="n-slider" min="0" max="6" step="1" value="0">
+    <span id="n-val" class="val">100</span>
+  </div>
+  <div class="ctrl">
+    <button id="resample-btn">Resample</button>
+  </div>
+</div>
+
+<div id="plot"></div>
+
+<div class="readout">
+  <div><span>Mean of M: </span><strong id="ro-mean">—</strong></div>
+  <div><span>SD of M: </span><strong id="ro-sd">—</strong></div>
+</div>
+
+<script>
+const N_VALUES = [100, 200, 500, 1000, 2000, 5000, 10000];
+const NMAX = 10000;
+const F0 = 250, SF = 5, D0 = 0.300, SD = 0.012;
+
+let seed = 11, pool = null;
+
+function mulberry32(a) {
+  return () => {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function normals(rng, n) {
+  const g = new Float64Array(n);
+  for (let i = 0; i < n; i += 2) {
+    const u1 = Math.max(rng(), 1e-12), u2 = rng(), r = Math.sqrt(-2 * Math.log(u1));
+    g[i] = r * Math.cos(2 * Math.PI * u2);
+    if (i + 1 < n) g[i + 1] = r * Math.sin(2 * Math.PI * u2);
+  }
+  return g;
+}
+function makePool(s) {
+  const rng = mulberry32(s);
+  const zF = normals(rng, NMAX), zd = normals(rng, NMAX);
+  return { F: zF.map(z => F0 + SF * z), d: zd.map(z => D0 + SD * z) };
+}
+function gaussPDF(x, mu, s) {
+  return Math.exp(-0.5 * ((x - mu) / s) ** 2) / (s * Math.sqrt(2 * Math.PI));
+}
+function linspace(a, b, n) {
+  return Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
+}
+
+const cfg = { displayModeBar: false, responsive: true };
+const axisFont = { color: '#4A5568', size: 11 };
+const titleFont = { size: 12, color: '#4A5568' };
+const panelTitle = (x, y, text) => ({ xref: 'paper', yref: 'paper', x, y, xanchor: 'left', yanchor: 'bottom',
+                                      text, showarrow: false, font: { size: 11, color: '#4A5568' } });
+
+function update() {
+  const plotDiv = document.getElementById('plot');
+  if (plotDiv.clientHeight < 50) return;            // hidden inside a closed answer fold
+  const n = N_VALUES[parseInt(document.getElementById('n-slider').value)];
+  document.getElementById('n-val').textContent = n.toLocaleString('en');
+
+  const F = Array.from(pool.F.subarray(0, n));
+  const d = Array.from(pool.d.subarray(0, n));
+  const M = F.map((f, i) => f * d[i]);
+  const mean = M.reduce((a, b) => a + b, 0) / n;
+  const sd = Math.sqrt(M.reduce((a, m) => a + (m - mean) ** 2, 0) / (n - 1));
+  document.getElementById('ro-mean').textContent = mean.toFixed(2) + ' N m';
+  document.getElementById('ro-sd').textContent = sd.toFixed(2) + ' N m';
+
+  const tickOpacity = Math.max(0.08, Math.min(0.9, 60 / n));
+  const xF = linspace(F0 - 4 * SF, F0 + 4 * SF, 300), xd = linspace(D0 - 4 * SD, D0 + 4 * SD, 300);
+  const pF = xF.map(x => gaussPDF(x, F0, SF)), pd = xd.map(x => gaussPDF(x, D0, SD));
+  const peakF = Math.max(...pF), peakd = Math.max(...pd);
+  const binM = n <= 200 ? 1.5 : n <= 1000 ? 1.0 : 0.5;
+
+  const traces = [
+    { x: xF, y: pF, type: 'scatter', mode: 'lines', line: { color: '#4A5568', width: 1.5 },
+      xaxis: 'x', yaxis: 'y', hoverinfo: 'skip' },
+    { x: F, y: F.map(() => peakF * 0.1), type: 'scatter', mode: 'markers',
+      marker: { symbol: 'line-ns-open', size: 12, color: `rgba(192,86,33,${tickOpacity})`, line: { width: 1.2 } },
+      xaxis: 'x', yaxis: 'y', hovertemplate: 'F = %{x:.1f} N<extra></extra>' },
+    { x: xd, y: pd, type: 'scatter', mode: 'lines', line: { color: '#4A5568', width: 1.5 },
+      xaxis: 'x2', yaxis: 'y2', hoverinfo: 'skip' },
+    { x: d, y: d.map(() => peakd * 0.1), type: 'scatter', mode: 'markers',
+      marker: { symbol: 'line-ns-open', size: 12, color: `rgba(47,133,90,${tickOpacity})`, line: { width: 1.2 } },
+      xaxis: 'x2', yaxis: 'y2', hovertemplate: 'd = %{x:.3f} m<extra></extra>' },
+    { x: M, type: 'histogram', histnorm: 'probability density',
+      xbins: { start: 54.0, end: 96.0, size: binM },
+      marker: { color: 'rgba(43,108,176,0.30)', line: { color: '#2B6CB0', width: 0.6 } },
+      xaxis: 'x3', yaxis: 'y3', hovertemplate: 'M = %{x:.1f} N m<extra></extra>' },
+  ];
+
+  const ax = (extra) => Object.assign({ showgrid: false, linecolor: '#CBD5E0', zeroline: false, tickfont: axisFont }, extra);
+  const layout = {
+    height: plotDiv.clientHeight,
+    margin: { l: 50, r: 14, t: 22, b: 42 },
+    showlegend: false, hovermode: 'closest', bargap: 0.02,
+    xaxis:  ax({ domain: [0, 0.46], anchor: 'y',  range: [F0 - 4 * SF, F0 + 4 * SF],
+                 title: { text: 'Force F (N)', font: titleFont, standoff: 4 } }),
+    yaxis:  ax({ domain: [0.62, 1], anchor: 'x', range: [0, peakF * 1.2], showticklabels: false,
+                 title: { text: 'Density', font: titleFont } }),
+    xaxis2: ax({ domain: [0.54, 1], anchor: 'y2', range: [D0 - 4 * SD, D0 + 4 * SD],
+                 title: { text: 'Lever arm d (m)', font: titleFont, standoff: 4 } }),
+    yaxis2: ax({ domain: [0.62, 1], anchor: 'x2', range: [0, peakd * 1.2], showticklabels: false }),
+    xaxis3: ax({ domain: [0, 1], anchor: 'y3', range: [57, 93],
+                 title: { text: 'Moment M = F d (N m)', font: titleFont, standoff: 4 } }),
+    yaxis3: ax({ domain: [0, 0.4], anchor: 'x3', rangemode: 'tozero',
+                 title: { text: 'Density', font: titleFont } }),
+    annotations: [
+      panelTitle(0, 1.0, 'F: mean 250 N, SD 5 N'),
+      panelTitle(0.54, 1.0, 'd: mean 0.300 m, SD 0.012 m'),
+      panelTitle(0, 0.4, `Histogram of the ${n.toLocaleString('en')} products F d`),
+    ],
+    plot_bgcolor: '#ffffff', paper_bgcolor: '#ffffff',
+    font: { family: 'Segoe UI, system-ui, sans-serif' },
+  };
+  Plotly.react('plot', traces, layout, cfg);
+}
+
+document.getElementById('n-slider').addEventListener('input', update);
+document.getElementById('resample-btn').addEventListener('click', () => {
+  seed = (seed * 1664525 + 1013904223) >>> 0;
+  pool = makePool(seed);
+  update();
+});
+window.addEventListener('resize', update);
+new ResizeObserver(update).observe(document.getElementById('plot'));   // draws when the answer fold opens
+
+pool = makePool(seed);
+update();
+</script>
+</body>
+</html>

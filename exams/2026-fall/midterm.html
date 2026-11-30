@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mid-term examination, with worked answers</title>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], tags: 'ams',
+           macros: { vb: ['\\mathbf{#1}', 1] } },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script id="MathJax-script" defer src="../../lectures/01-kinematics-kinetics/interactive/vendor/tex-svg.js"></script>
+<style>
+:root { --blue:#1B4F8A; --blue-dk:#123462; --blue-lt:#EAF1F8; --silver:#8E9BAA; --silver-lt:#F0F3F6;
+        --charcoal:#2D2D2D; --slate:#3A3A3A; --warmgray:#718096; --crimson:#A51C30;
+        --rule:#E2E8F0; --paper:#fff; --tint:#F7FAFC; --code:#F5F7FA;
+        --sans:"Raleway", "Inter", -apple-system, "Segoe UI", sans-serif;
+        --serif:"Linux Libertine O", Libertine, Palatino, "Palatino Linotype", Georgia, serif; }
+@font-face { font-family:"Raleway"; font-weight:400; font-style:normal; src:url("fonts/raleway-400.ttf") format("truetype"); }
+@font-face { font-family:"Raleway"; font-weight:500; font-style:normal; src:url("fonts/raleway-500.ttf") format("truetype"); }
+@font-face { font-family:"Raleway"; font-weight:600; font-style:normal; src:url("fonts/raleway-600.ttf") format("truetype"); }
+* { box-sizing: border-box; }
+html { background: var(--paper); }
+body { margin: 0; color: var(--slate); font: 17px/1.55 var(--serif); }
+
+/* ---- course banner, in the style of the site's title block ---- */
+.banner { background: linear-gradient(135deg, var(--blue-dk) 0%, var(--blue) 70%, #2a66a8 100%);
+          color: #fff; border-bottom: 4px solid var(--silver); font-family: var(--sans); }
+.banner .in { max-width: 1060px; margin: 0 auto; padding: 22px 28px 18px; display: flex; flex-wrap: wrap;
+              align-items: flex-end; justify-content: space-between; gap: 10px 32px; }
+.banner .course { font-size: 22px; font-weight: 500; letter-spacing: .01em; line-height: 1.2; }
+.banner .dept { font-size: 12.5px; font-weight: 400; opacity: .85; margin-top: 4px; letter-spacing: .02em; }
+.banner .kind { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; opacity: .9;
+                border: 1px solid rgba(255,255,255,.55); border-radius: 3px; padding: 3px 8px; margin-bottom: 2px; }
+.crumbs { background: var(--silver-lt); border-bottom: 1px solid var(--rule); font-family: var(--sans); font-size: 12.5px; }
+.crumbs .in { max-width: 1060px; margin: 0 auto; padding: 8px 28px; color: var(--warmgray);
+              display: flex; justify-content: space-between; align-items: baseline; gap: 24px; flex-wrap: wrap; }
+.crumbs .nav { white-space: nowrap; }
+.crumbs .nav .sep2 { margin: 0 10px; opacity: .6; }
+.crumbs a { color: var(--blue); text-decoration: none; font-weight: 500; }
+.crumbs a:hover { text-decoration: underline; }
+.crumbs .sep { margin: 0 8px; opacity: .6; }
+.crumbs .here { color: var(--charcoal); }
+
+/* ---- page frame ---- */
+.wrap { display: grid; grid-template-columns: 220px minmax(0, 760px); gap: 48px; max-width: 1060px; margin: 0 auto; padding: 36px 28px 60px; }
+nav { position: sticky; top: 24px; align-self: start; font: 13px/1.5 var(--sans); color: var(--warmgray); }
+nav .t { text-transform: uppercase; letter-spacing: .1em; font-size: 10.5px; font-weight: 600; margin-bottom: 10px; color: var(--silver); }
+nav ol { list-style: none; margin: 0; padding: 0; }
+nav li { margin: 0 0 6px; }
+nav a { color: inherit; text-decoration: none; border-bottom: 1px solid transparent; }
+nav a:hover { color: var(--blue); border-color: var(--blue); }
+nav .back { margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--rule); }
+nav .back a { color: var(--blue); font-weight: 500; }
+
+/* ---- headings and text ---- */
+header h1 { font-family: var(--sans); font-size: 30px; line-height: 1.2; font-weight: 600; margin: 0 0 6px; color: var(--charcoal); letter-spacing: -.01em; }
+header .sub { color: var(--warmgray); font-size: 18px; margin: 0 0 18px; }
+header .meta { font: 12.5px/1.5 var(--sans); color: var(--warmgray); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 10px 0; margin-bottom: 36px; }
+h2 { font-family: var(--sans); font-size: 22px; font-weight: 600; margin: 48px 0 12px; padding-top: 10px; border-top: 2px solid var(--silver); color: var(--charcoal); letter-spacing: -.005em; }
+h2 .n { color: var(--blue); font-weight: 500; margin-right: 10px; }
+h3 { font-family: var(--sans); font-size: 16px; font-weight: 600; margin: 28px 0 8px; color: var(--blue); letter-spacing: .01em; }
+h2:target, h3:target { scroll-margin-top: 24px; }
+p { margin: 0 0 14px; }
+em.term { font-style: normal; color: var(--crimson); }
+.lead { font-size: 18.5px; }
+a { color: var(--blue); }
+a.sec { color: var(--blue); text-decoration: none; border-bottom: 1px dotted var(--blue); white-space: nowrap; }
+a.sec:hover { border-bottom-style: solid; }
+
+/* ---- code, notes, tables, figures ---- */
+figure.code { margin: 16px 0 22px; border: 1px solid var(--rule); border-radius: 4px; background: var(--code); }
+figure.code figcaption { font: 11.5px/1.4 var(--sans); color: var(--warmgray); padding: 6px 12px; border-bottom: 1px solid var(--rule); letter-spacing: .02em; }
+figure.code figcaption b { color: var(--blue); font-weight: 600; }
+pre { margin: 0; padding: 12px 14px; overflow-x: auto; font: 12.5px/1.5 "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; color: #1A202C; }
+.note { border-left: 3px solid var(--blue); background: var(--blue-lt); padding: 10px 16px; margin: 16px 0 20px; font-size: 15.5px; }
+.note.warn { border-color: var(--crimson); background: var(--tint); }
+.note b { color: var(--blue); } .note.warn b { color: var(--crimson); }
+table { border-collapse: collapse; margin: 12px 0 22px; font-size: 15.5px; width: 100%; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 600 11px/1.4 var(--sans); text-transform: uppercase; letter-spacing: .08em; color: var(--silver); }
+td code, p code, li code { font: 13px "SF Mono", Menlo, Consolas, monospace; background: var(--code); padding: 1px 5px; border-radius: 3px; }
+ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0 0 18px; }
+ol.steps > li { counter-increment: s; position: relative; padding-left: 44px; margin: 0 0 14px; }
+ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 2px; width: 28px; height: 28px; border-radius: 50%; background: var(--blue); color: #fff; font: 600 14px/28px var(--sans); text-align: center; }
+ol.refs { padding-left: 22px; font-size: 15.5px; } ol.refs li { margin-bottom: 8px; }
+figure.fig { margin: 18px 0 26px; }
+figure.fig img { display: block; width: 100%; max-width: 720px; height: auto; margin: 0 auto; }
+figure.fig figcaption { font: 13.5px/1.5 var(--sans); color: var(--warmgray); margin: 10px auto 0; max-width: 680px; }
+mjx-container[display="true"] { margin: 14px 0 18px !important; overflow-x: auto; overflow-y: hidden; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+
+/* ---- previous / next, at the end of every note ---- */
+.pn { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin: 48px 0 0;
+      padding-top: 14px; border-top: 2px solid var(--silver); font: 14px/1.4 var(--sans); }
+.pn a { color: var(--blue); text-decoration: none; font-weight: 500; }
+.pn a:hover { text-decoration: underline; }
+.pn .next { text-align: right; }
+.pn .all { color: var(--warmgray); font-size: 12.5px; white-space: nowrap; }
+
+/* ---- footer ---- */
+.foot { border-top: 1px solid var(--rule); background: var(--silver-lt); font: 12.5px/1.6 var(--sans); color: var(--warmgray); }
+.foot .in { max-width: 1060px; margin: 0 auto; padding: 16px 28px 22px; }
+.foot a { color: var(--blue); text-decoration: none; }
+.foot a:hover { text-decoration: underline; }
+
+@media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } nav { position: static; } .cols { grid-template-columns: 1fr; } }
+@media print { nav, .crumbs { display: none; } .banner { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+               .wrap { grid-template-columns: 1fr; padding: 0; } body { font-size: 11.5pt; } figure.code { break-inside: avoid; } }
+
+.draft { background: var(--crimson); color: #fff; font: 600 13px/1.4 var(--sans); text-align: center; padding: 6px 12px; }
+h2 .marks, .part .marks { float: right; font: 600 12px/1.4 var(--sans); color: var(--warmgray); letter-spacing: .04em;
+                          border: 1px solid var(--rule); border-radius: 3px; padding: 2px 8px; background: #fff; }
+h2 .marks { margin-top: 4px; }
+.stem { border: 1px solid var(--rule); border-left: 3px solid var(--silver); background: var(--silver-lt);
+        padding: 12px 18px 2px; margin: 14px 0 20px; }
+.part { border-left: 3px solid var(--blue); padding: 2px 0 2px 16px; margin: 30px 0 10px; }
+.part .lab { font: 600 15px/1.4 var(--sans); color: var(--blue); margin-right: 8px; }
+.part p:first-of-type { display: inline; }
+.part table, .stem table { width: auto; margin: 12px 0 14px; }
+.part td, .part th, .stem td, .stem th { text-align: center; font-variant-numeric: tabular-nums; }
+.part td:first-child, .part th:first-child, .stem td:first-child, .stem th:first-child { text-align: left; }
+.part th, .stem th { text-transform: none; letter-spacing: 0; font: 600 13px/1.4 var(--sans); color: var(--warmgray); }
+.purpose { border: 1px solid var(--blue); border-left: 6px solid var(--blue); background: var(--blue-lt); border-radius: 4px;
+           padding: 16px 22px 6px; margin: 0 0 26px; font-size: 19.5px; line-height: 1.5; color: var(--charcoal); }
+.purpose .pt { font: 600 11.5px/1.4 var(--sans); text-transform: uppercase; letter-spacing: .12em; color: var(--blue); margin-bottom: 6px; }
+details.hint { margin: 0 0 8px 19px; border: 1px dashed var(--silver); border-radius: 4px; background: var(--silver-lt); }
+details.hint > summary { cursor: pointer; list-style: none; padding: 7px 14px; font: 600 12.5px/1.4 var(--sans);
+                         color: var(--slate); letter-spacing: .04em; text-transform: uppercase; user-select: none; }
+details.hint > summary::-webkit-details-marker { display: none; }
+details.hint > summary::before { content: "+"; display: inline-block; width: 16px; font-weight: 600; }
+details.hint[open] > summary::before { content: "\2212"; }
+details.hint[open] > summary { border-bottom: 1px dashed var(--silver); }
+details.hint .body { padding: 10px 18px 0; font-size: 16px; }
+details.hint .body ol, details.hint .body ul { padding-left: 22px; margin: 0 0 14px; }
+details.answer { margin: 0 0 8px 19px; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
+details.answer > summary { cursor: pointer; list-style: none; padding: 7px 14px; font: 600 12.5px/1.4 var(--sans);
+                           color: var(--blue); letter-spacing: .04em; text-transform: uppercase; user-select: none; }
+details.answer > summary::-webkit-details-marker { display: none; }
+details.answer > summary::before { content: "+"; display: inline-block; width: 16px; font-weight: 600; }
+details.answer[open] > summary::before { content: "\2212"; }
+details.answer[open] > summary { border-bottom: 1px solid var(--rule); background: var(--blue-lt); }
+details.answer .body { padding: 12px 18px 2px; font-size: 16px; }
+details.answer .body ol { padding-left: 22px; margin: 0 0 14px; } details.answer .body li { margin: 0 0 7px; }
+details.answer .body ul { padding-left: 20px; margin: 0 0 14px; }
+details.answer .body table { width: auto; }
+details.answer .body td, details.answer .body th { font-variant-numeric: tabular-nums; }
+.mistake { border-left: 3px solid var(--crimson); background: var(--tint); padding: 10px 16px 1px; margin: 4px 0 16px; font-size: 15.5px; }
+.mistake .mt { font: 600 11px/1.4 var(--sans); text-transform: uppercase; letter-spacing: .1em; color: var(--crimson); margin-bottom: 4px; }
+.slides { margin: 0 0 6px 19px; font: 13px/1.5 var(--sans); color: var(--warmgray); }
+.slides p { margin: 0; } .slides .st { font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: 10.5px; margin-right: 6px; color: var(--silver); }
+.slides a { color: var(--blue); text-decoration: none; border-bottom: 1px dotted var(--blue); }
+.tools { display: flex; gap: 8px; margin: 0 0 26px; }
+.tools button { font: 500 12.5px/1 var(--sans); padding: 7px 12px; border: 1px solid var(--silver); border-radius: 3px;
+                background: var(--silver-lt); color: var(--slate); cursor: pointer; }
+.tools button:hover { border-color: var(--blue); color: var(--blue); }
+@media print { .tools { display: none; } details.answer, details.hint { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="banner"><div class="in"><div><div class="course">Transducers &amp; Instrumentation</div><div class="dept">Department of Bioengineering &middot; Christian Medical College Vellore</div></div><div class="kind">Examination</div></div></div>
+<div class="crumbs"><div class="in"><div class="trail"><a href="../../index.html">Course home</a><span class="sep">&rsaquo;</span><span class="here">Mid-term 2026 Fall</span></div><div class="nav"></div></div></div>
+<div class="wrap">
+<nav>
+  <div class="t">Questions</div>
+  <ol>
+    <li><a href="#q1">1&ensp;Is this dynamometer good enough?</a></li>
+    <li><a href="#q2">2&ensp;What the instrument does to the number</a></li>
+    <li><a href="#q3">3&ensp;One camera, one marker</a></li>
+    <li><a href="#q4">4&ensp;A wearable sensor and a joint encoder</a></li>
+    <li><a href="#q5">5&ensp;A knee strength rig</a></li>
+  </ol>
+</nav>
+<main>
+<header>
+  <h1>Mid-term examination, with worked answers</h1>
+  <p class="sub">2026 Fall · Theory paper · 90 minutes · 60 marks · Closed book</p>
+  <div class="meta">Transducers &amp; Instrumentation &middot; Module 1, Measurement Fundamentals, and Module 2, Kinematics and Kinetics. Each part is followed by its hints and its worked answer, folded shut, and by a pointer to the slides where the idea was taught.</div>
+</header>
+<div class="tools"><button type="button" id="open-all">Show all answers</button><button type="button" id="close-all">Hide all answers</button></div>
+<div class="purpose"><div class="pt">Purpose of this page</div>
+<p>The purpose of this page is to help you understand the material covered in the course and to use that understanding to solve biomedical measurement problems.</p>
+</div>
+<p>Answer all five questions. The marks are shown against each question and each part. A calculator is allowed. Show your working: a correct number with no working earns no marks. Give units with every number. Take \(g = 9.81\) m/s\(^2\). All reference frames have orthonormal bases. Where a question asks for a decision, state the decision and give the reason in one or two lines.</p>
+<p><strong>How to use this page.</strong> Each question now has folded hints and folded answer sections. Attempt the questions again. If you are not sure, use the hints to help you in this process. Once you have completed your response, open the answer and compare your steps with it, line by line.</p>
+<h2 id="q1"><span class="marks">18 marks</span><span class="n">1</span>Is this dynamometer good enough?</h2>
+<div class="stem">
+<p>A physiotherapist checks a hand-held dynamometer before a study. The same test mass hangs from it six times, and the readings are</p>
+<table>
+<thead>
+<tr>
+<th>Trial</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reading (N)</td>
+<td>198.0</td>
+<td>198.6</td>
+<td>197.3</td>
+<td>199.1</td>
+<td>197.7</td>
+<td>198.5</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="part" id="q1-a"><span class="marks">3 marks</span><span class="lab">(a)</span><p>Find the sample mean, the sample standard deviation and the standard error of the mean.</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Refer to Module 1, <a href="https://siva82kb.github.io/tni-course/lectures/00-measurements-basics/measurements-basics.html#/random-errors-in-measurements-2">Random errors in measurements</a>: sample mean, sample standard deviation and standard error.</p>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<ol>
+<li>Add the six readings: \(198.0 + 198.6 + 197.3 + 199.1 + 197.7 + 198.5 = 1189.2\) N.</li>
+<li>The sample mean is \(\hat\mu = 1189.2 / 6 = 198.2\) N.</li>
+<li>Subtract the mean from each reading. The deviations are \(-0.2,\ 0.4,\ -0.9,\ 0.9,\ -0.5,\ 0.3\) N.</li>
+<li>Square them and add: \(0.04 + 0.16 + 0.81 + 0.81 + 0.25 + 0.09 = 2.16\) N\(^2\).</li>
+<li>Divide by \(N - 1 = 5\) and take the root. The sample standard deviation is \(\hat\sigma = \sqrt{2.16 / 5} = 0.657\) N.</li>
+<li>The standard error of the mean is \(\alpha = \hat\sigma / \sqrt{N} = 0.657 / \sqrt{6} = 0.268\) N.</li>
+</ol>
+<div class="mistake"><div class="mt">A common wrong answer</div>
+<p>Dividing by \(N = 6\) in step 5 gives \(0.600\) N. The sample standard deviation divides by \(N - 1\), because the mean was itself found from the same six readings.</p>
+<p>Make sure to take the square root after performing the division operation to obtain the standard deviation. Without the square root, what you've computed is the variance!</p>
+</div>
+</div></details>
+<div class="part" id="q1-b"><span class="marks">2 marks</span><span class="lab">(b)</span><p>Write the result as it should be reported. Say how you chose the number of significant digits to report.</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Read these three slides in Module 1, in order:</p>
+<ol>
+<li><a href="https://siva82kb.github.io/tni-course/lectures/00-measurements-basics/measurements-basics.html#/reporting-a-measurement">Reporting a measurement</a>: the five readings and what to compute.</li>
+<li><a href="https://siva82kb.github.io/tni-course/lectures/00-measurements-basics/measurements-basics.html#/reporting-a-measurement-work-it-through">Work it through</a>: how the error in the error decides the digits.</li>
+<li><a href="https://siva82kb.github.io/tni-course/lectures/00-measurements-basics/measurements-basics.html#/reporting-a-measurement-the-awkward-case">The awkward case</a>: what to do when the first digit of the error is 1.</li>
+</ol>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<p>The result is \(F = 198.2 \pm 0.3\) N.</p>
+<ol>
+<li>The standard error is itself an estimate from six readings, so it has an error of its own. Its fractional error is \(\beta = 1 / \sqrt{2(N-1)} = 1 / \sqrt{10} = 0.32\), about 32 %.</li>
+<li>With an error of 32 %, only the first significant digit of \(\alpha = 0.268\) N means anything. Round it to one significant digit: \(0.3\) N.</li>
+<li>Give the mean to the same decimal place as the error: \(198.2\) N.</li>
+<li>State the unit.</li>
+</ol>
+<div class="mistake"><div class="mt">A common wrong answer</div>
+<p>\(198.20 \pm 0.27\) N claims a second digit in the error that six readings cannot support.</p>
+</div>
+</div></details>
+<div class="part" id="q1-c"><span class="marks">2 marks</span><span class="lab">(c)</span><p>The test mass weighs \(196.2\) N, known to \(\pm 0.05\) N. Is the dynamometer precise? Is it accurate? Support each answer with a number. Name the type of error you have found.</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Refer to these slides in Module 1:</p>
+<ol>
+<li><a href="https://siva82kb.github.io/tni-course/lectures/00-measurements-basics/measurements-basics.html#/errors-in-measurements-2">Errors in measurements</a> for accuracy, and precision.</li>
+<li><a href="https://siva82kb.github.io/tni-course/lectures/00-measurements-basics/measurements-basics.html#/errors-in-measurements-3">Errors in measurements</a> for systematic and random error.</li>
+</ol>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<p><strong>Precise: yes.</strong> The scatter of a single reading is \(\hat\sigma = 0.66\) N on a reading of \(198\) N. That is \(0.33\) %.</p>
+<p><strong>Accurate: no.</strong> The mean is \(198.2 - 196.2 = 2.0\) N above the true weight.</p>
+<ol>
+<li>As a fraction of the weight this is \(2.0 / 196.2 = 1.0\) %.</li>
+<li>In units of the standard error it is \(2.0 / 0.268 = 7.5\) standard errors. Chance does not explain a gap that large.</li>
+<li>All six readings lie above the true weight.</li>
+<li>The uncertainty of the test mass, \(\pm 0.05\) N, is far too small to explain \(2.0\) N.</li>
+</ol>
+<p>The error is <strong>systematic</strong> (a bias).</p>
+</div></details>
+<div class="part" id="q1-d"><span class="marks">1 mark</span><span class="lab">(d)</span><p>The study needs the standard error of the mean to be \(0.1\) N or less. How many readings must be averaged?</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Module 1, <a href="https://siva82kb.github.io/tni-course/lectures/00-measurements-basics/measurements-basics.html#/random-errors-in-measurements">Random errors in measurements</a>: the standard error falls as \(1/\sqrt{N}\).</p>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<ol>
+<li>The requirement is \(\hat\sigma / \sqrt{N} \le 0.1\) N.</li>
+<li>So \(\sqrt{N} \ge 0.657 / 0.1 = 6.57\), and \(N \ge 6.57^2 = 43.2\).</li>
+<li>\(N\) is a whole number, and 43 readings do not quite meet the requirement. The answer is <strong>44 readings</strong>.</li>
+</ol>
+<p>You can verify this using the following simulation, and see that the standard error is around 0.1 when \(N=44\).</p>
+<figure class="fig"><iframe src="se-of-mean.html" title="Standard error of the mean against the number of readings" style="width:100%; height:470px; border:none;"></iframe>
+<figcaption>Simulation of 1000 sets of \(N\) readings. It takes \(\sigma = 0.657\) N as the true value. At \(N = 6\) the standard error is \(0.268\) N, and at \(N = 44\) it is \(0.099\) N. Press Resample at \(N = 6\). The estimate \(\alpha\) from one set of six readings moves by about a third each time, as part (b) predicts. So 44 is a planning number: it is only as good as \(\hat\sigma = 0.657\) N.</figcaption></figure>
+</div></details>
+<div class="part" id="q1-e"><span class="marks">2 marks</span><span class="lab">(e)</span><p>The physiotherapist repeats the check with nothing hanging from the dynamometer, and with a second test mass that weighs \(98.1\) N. The readings, in newtons, are</p>
+<table>
+<thead>
+<tr>
+<th>Trial</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No load (0 N)</td>
+<td>2.4</td>
+<td>1.5</td>
+<td>2.9</td>
+<td>1.8</td>
+<td>2.6</td>
+<td>1.4</td>
+</tr>
+<tr>
+<td>Second mass (98.1 N)</td>
+<td>99.6</td>
+<td>100.7</td>
+<td>100.2</td>
+<td>99.1</td>
+<td>100.5</td>
+<td>99.9</td>
+</tr>
+</tbody>
+</table>
+<p>What do these readings tell her about the systematic error? What must she do so that the dynamometer is accurate and also meets the requirement in (d)?</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Module 1, <a href="https://siva82kb.github.io/tni-course/lectures/00-measurements-basics/measurements-basics.html#/errors-in-measurements">Errors in measurements</a> and <a href="https://siva82kb.github.io/tni-course/lectures/00-measurements-basics/measurements-basics.html#/static-characterization">Static characterization</a>: averaging reduces random error only, and calibration removes a systematic error.</p>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<ol>
+<li>Mean at no load: \(12.6 / 6 = 2.1\) N.</li>
+<li>Mean for the second mass: \(600.0 / 6 = 100.0\) N.</li>
+<li>Compare each mean with the true weight.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>True weight (N)</th>
+<th>0</th>
+<th>98.1</th>
+<th>196.2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mean reading (N)</td>
+<td>2.1</td>
+<td>100.0</td>
+<td>198.2</td>
+</tr>
+<tr>
+<td>Error (N)</td>
+<td>2.1</td>
+<td>1.9</td>
+<td>2.0</td>
+</tr>
+</tbody>
+</table>
+<ol start="4">
+<li>The three errors agree to within the standard error of each mean, about \(0.3\) N. The error is the same at every load. The following figure shows that the offset is stable across the different loads.</li>
+</ol>
+<figure class="fig"><img src="midterm-offset.svg" alt="Readings against true load, and the error against true load, with a least-squares line" style="max-width:620px">
+<figcaption>All 18 readings at the three true loads. Top: on the full scale, the readings sit on the ideal line, and the offset is too small to see. Bottom: the same data as error. The least-squares line is flat. Its slope, \(0.9995 \pm 0.0018\), is consistent with 1, and its intercept is \(2.05 \pm 0.23\) N. The error bars are \(\pm\) one standard error of each mean.</figcaption></figure>
+
+<ol start="5">
+<li>So the systematic error is a constant <strong>offset</strong> (a zero error) of about \(2.0\) N. It is not an error in the gain. A gain error would grow with the load, and would be zero at no load.</li>
+</ol>
+<p>She must do two things.</p>
+<ul>
+<li><strong>For accuracy:</strong> remove the offset. Zero the dynamometer with no load, or subtract \(2.0\) N from every reading.</li>
+<li><strong>For precision:</strong> average 44 readings, from part (d).</li>
+</ul>
+<p>Neither does the other's job. The mean of 44 uncorrected readings is still \(2.0\) N too high.</p>
+</div></details>
+<div class="part" id="q1-f"><span class="marks">2 marks</span><span class="lab">(f)</span><p>The same study records the Medical Research Council (MRC) muscle grade of each patient, from 0 to 5. Name the scale of the MRC grade and of the force in newtons. A colleague reports "the mean MRC grade rose from 3.2 to 3.9". Is the colleague's statement valid?</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Module 1, <a href="https://siva82kb.github.io/tni-course/lectures/00-measurements-basics/measurements-basics.html#/scales-of-measurement">Scales of measurement</a>: the table of scales and their permitted operations.</p>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<ul>
+<li>The MRC grade is on an <strong>ordinal</strong> scale. The grades are ordered, but the step from 1 to 2 is not the same size as the step from 3 to 4.</li>
+<li>The force in newtons is on a <strong>ratio</strong> scale. The steps are equal and zero means no force.</li>
+</ul>
+<p>The statement is <strong>not valid</strong>. A mean needs addition, and addition has meaning only when the steps are equal. On an ordinal scale the only permitted operation is to compare: greater than, less than, or equal.</p>
+</div></details>
+<div class="part" id="q1-g"><span class="marks">3 marks</span><span class="lab">(g)</span><p>The study needs the knee extension moment, \(M = F\,d\). The dynamometer reads \(F = 250 \pm 5\) N at the pad. The distance from the knee axis to the pad, measured with a tape, is \(d = 0.300 \pm 0.012\) m. The two errors are independent. Find \(M\) and its uncertainty, and report it.</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Module 1, <a href="https://siva82kb.github.io/tni-course/lectures/00-measurements-basics/measurements-basics.html#/propagation-of-uncertainty">Propagation of uncertainty</a>: propagation through functions of several variables.</p>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<p>This part takes \(F = 250 \pm 5\) N as given. It does not use the six readings above.</p>
+<ol>
+<li>The moment is \(M = F\,d = 250 \times 0.300 = 75.0\) N m.</li>
+<li>The uncertainty in the moment \(M\) depends on how the uncertainties in \(F\) and \(d\) propagate to \(M\). The uncertainties of \(F\) and \(d\) can be assumed to be independent. So we can combine the uncertainties due to \(F\) and \(d\) as a root-sum-square, each scaled by their partial derivative:
+\[\Delta M = \sqrt{\left(\frac{\partial M}{\partial F}\,\Delta F\right)^2 + \left(\frac{\partial M}{\partial d}\,\Delta d\right)^2}.\]</li>
+<li>The partial derivatives are \(\partial M / \partial F = d\) and \(\partial M / \partial d = F\).</li>
+<li>Contribution of the force: \(d\,\Delta F = 0.300 \times 5 = 1.5\) N m.</li>
+<li>Contribution of the distance: \(F\,\Delta d = 250 \times 0.012 = 3.0\) N m.</li>
+<li>Combine: \(\Delta M = \sqrt{\left(d\,\Delta F\right)^2 + \left(F\,\Delta d\right)^2} = \sqrt{1.5^2 + 3.0^2} = \sqrt{11.25} = 3.35\) N m.</li>
+<li>Round the uncertainty to one significant digit and match the mean: \(M = 75 \pm 3\) N m.</li>
+</ol>
+<p>A check with relative uncertainties gives the same number. 
+\[\frac{\Delta M}{M} = \frac{1}{Fd}\sqrt{\left(d\,\Delta F\right)^2 + \left(F\,\Delta d\right)^2} = \sqrt{\left(\frac{\Delta F}{F}\right)^2 + \left(\frac{\Delta d}{d}\right)^2} \]</p>
+<p>The force is known to \(5/250 = 2\) % and the distance to \(0.012/0.300 = 4\) %. For a product, relative uncertainties add in quadrature: \(\sqrt{2^2 + 4^2} = 4.47\) %, and \(4.47\) % of \(75.0\) N m is \(3.35\) N m.</p>
+<figure class="fig"><iframe src="moment-sim.html" title="Simulated force, lever arm and their product" style="width:100%; height:470px; border:none;"></iframe>
+<figcaption>Simulation. \(F\) and \(d\) are drawn independently, with the \(\pm\) values taken as standard deviations, and each pair gives one moment \(M = F\,d\). Compare the mean and SD of \(M\) with \(75.0 \pm 3.35\) N m. With 100 points the SD is itself uncertain by about 7 %, so press Resample a few times, then move to 10,000 points.</figcaption></figure>
+<div class="mistake"><div class="mt">A common wrong answer</div>
+<p>Taking the four combinations of \(F = 245\) or \(255\) N with \(d = 0.288\) or \(0.312\) m gives moments from \(70.56\) to \(79.56\) N m, so \(75 \pm 4.5\) N m. This is the worst case: both errors at their limits and in the same direction. It equals the plain sum \(1.5 + 3.0\) N m. For independent errors that case is unlikely, so \(4.5\) N m overstates the uncertainty. The root-sum-square is not limited to sums. It applies to any function of independent quantities.</p>
+</div>
+</div></details>
+<div class="part" id="q1-h"><span class="marks">3 marks</span><span class="lab">(h)</span><p>The department can pay for one of two improvements: a dynamometer with half the force uncertainty, or a jig that halves the uncertainty in \(d\). Which one do you recommend? Support the decision with the uncertainty in \(M\) for each option.</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Module 1, <a href="https://siva82kb.github.io/tni-course/lectures/00-measurements-basics/measurements-basics.html#/propagation-of-uncertainty">Propagation of uncertainty</a>.</p>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<p><strong>Recommend the jig.</strong></p>
+<ol>
+<li>From part (g), the distance contributes \(3.0\) N m and the force contributes \(1.5\) N m. The tape sets the error, not the dynamometer.</li>
+<li>Better dynamometer, \(\Delta F = 2.5\) N: the force term becomes \(0.300 \times 2.5 = 0.75\) N m, and
+\[\Delta M = \sqrt{0.75^2 + 3.0^2} = 3.09\ \text{N m}.\]
+   That is \((3.35 - 3.09)/3.35 = 0.08\), so only \(8\) % better than \(3.35\) N m.</li>
+<li>Jig, \(\Delta d = 0.006\) m: the distance term becomes \(250 \times 0.006 = 1.5\) N m, and
+\[\Delta M = \sqrt{1.5^2 + 1.5^2} = 2.12\ \text{N m}.\]
+   That is \((3.35 - 2.12)/3.35 = 0.37\), so \(37\) % better.</li>
+</ol>
+<p>In a root-sum-square the largest term dominates. Improving the smaller term buys almost nothing.</p>
+<p>You can also use the relative uncertainty argument from part (g). Halving the uncertainty of \(d\) improves its relative uncertainty from \(0.012/0.300 = 4\) % to \(0.006/0.300 = 2\) %. The force stays at \(2\) %, so the relative uncertainty in the moment is \(\sqrt{2^2 + 2^2} = 2\sqrt{2} = 2.83\) %. Then \(\Delta M = 0.0283 \times 75.0 = 2.12\) N m, as in step 3.</p>
+<p>You can also use the signal to noise ratio (SNR) argument, where SNR is simply the inverse of the square of the relative uncertainty (i.e., \(\mathrm{SNR}_M = \frac{M^2}{\Delta M^2}\)). This leads to the following expression.
+\[ \frac{1}{\mathrm{SNR}_M} = \frac{1}{\mathrm{SNR}_F} + \frac{1}{\mathrm{SNR}_d} \]</p>
+</div></details>
+<h2 id="q2"><span class="marks">6 marks</span><span class="n">2</span>What the instrument does to the number</h2>
+<div class="part" id="q2-a"><span class="marks">2 marks</span><span class="lab">(a)</span><p>A sensor's output behaves as a Thévenin source: a voltage \(v_s\) in series with an output resistance \(r_s = 5\) kΩ. A data logger with input resistance \(r_{in}\) reads it. Draw the circuit and derive the voltage \(\hat v_s\) that the logger reads.</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Module 1, <a href="https://siva82kb.github.io/tni-course/lectures/00-measurements-basics/measurements-basics.html#/loading-all-sensors-disturb-measurands">Loading: all sensors disturb measurands</a>.</p>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<ol>
+<li>The circuit is one loop: the source \(v_s\), then \(r_s\) in series, then \(r_{in}\) across the output. The logger reads the voltage across \(r_{in}\).</li>
+</ol>
+<figure class="fig"><img src="midterm-loading.svg" alt="A source v_s in series with r_s, connected to a data logger with input resistance r_in" style="max-width:420px">
+<figcaption>The sensor as a Thévenin source, \(v_s\) in series with \(r_s\), read by a data logger with input resistance \(r_{in}\). The same current \(i\) flows through both resistors.</figcaption></figure>
+
+<ol start="2">
+<li>The current in the loop is \(i = v_s / (r_s + r_{in})\).</li>
+<li>The voltage across \(r_{in}\) is \(i\,r_{in}\), so
+\[\hat v_s = v_s\,\frac{r_{in}}{r_s + r_{in}}.\]</li>
+</ol>
+<p>This is a voltage divider.</p>
+</div></details>
+<div class="part" id="q2-b"><span class="marks">2 marks</span><span class="lab">(b)</span><p>The logger has \(r_{in} = 495\) kΩ. What is the error in the reading, as a percentage of \(v_s\)? What is the smallest \(r_{in}\) that keeps the error within \(0.1\) %?</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Module 1, <a href="https://siva82kb.github.io/tni-course/lectures/00-measurements-basics/measurements-basics.html#/loading-a-realistic-circuit">Loading: a realistic circuit</a>.</p>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<ol>
+<li>\(\hat v_s / v_s = 495 / (5 + 495) = 495 / 500 = 0.99\).</li>
+<li>The reading is <strong>1 % low</strong>.</li>
+<li>In general, the fraction lost is \(1 - \dfrac{r_{in}}{r_s + r_{in}} = \dfrac{r_s}{r_s + r_{in}}\).</li>
+<li>For \(0.1\) %: \(\dfrac{r_s}{r_s + r_{in}} \le 0.001\), so \(r_s + r_{in} \ge 1000\,r_s\) and \(r_{in} \ge 999\,r_s\).</li>
+<li>\(r_{in} \ge 999 \times 5\ \text{kΩ} = 4995\) kΩ, about <strong>5 MΩ</strong>.</li>
+</ol>
+</div></details>
+<div class="part" id="q2-c"><span class="marks">2 marks</span><span class="lab">(c)</span><p>The sensor and the logger of (b) are calibrated together, against known inputs. Does the loading error still matter? Next year the logger is replaced by one with \(r_{in} = 100\) kΩ and the old calibration is kept. What happens to the readings? State the rule this gives you for calibration.</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Module 1, <a href="https://siva82kb.github.io/tni-course/lectures/00-measurements-basics/measurements-basics.html#/loading-all-sensors-disturb-measurands">Loading: all sensors disturb measurands</a> and <a href="https://siva82kb.github.io/tni-course/lectures/00-measurements-basics/measurements-basics.html#/sensor-calibration">Sensor calibration</a>.</p>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<p><strong>No, it does not matter while that logger stays.</strong> The loading is a constant 1 % loss of gain. The calibration was done through the whole chain, so the calibration factor already includes it.</p>
+<p>With the new logger:</p>
+<ol>
+<li>\(\hat v_s / v_s = 100 / (5 + 100) = 0.952\). The loss is now \(4.8\) %.</li>
+<li>The old calibration corrects for a loss of 1 % only. Each reading comes out as \(0.952 / 0.990 = 0.962\) of the true value.</li>
+<li>So every reading is about <strong>3.8 % low</strong>. There is no way to identify this from the data without a known input!</li>
+</ol>
+<p><strong>The rule:</strong> calibrate the chain as it will be used, and calibrate again when any part of the chain changes.</p>
+</div></details>
+<h2 id="q3"><span class="marks">12 marks</span><span class="n">3</span>One camera, one marker</h2>
+<div class="stem">
+<p>A 1D pinhole camera, as in the lectures, lives in a plane (camera 1 in Figure 1). Its frame \(C_1\) has its origin at the pinhole, \(\vb{z}_{C_1}\) along the optical axis and \(\vb{x}_{C_1}\) along the image line. Positions in \(C_1\) are written \(\vb{r}^{C_1} = \begin{bmatrix} x^{C_1} & z^{C_1} \end{bmatrix}^{\top}\). The camera has a focal length of \(f = 8\) mm and a sensor of 1280 pixels, each \(10\ \mu\)m wide. Its principal point is at pixel 640. Pixel numbers increase along \(\vb{x}_{C_1}\). The lab frame \(L\) is used from part (c) onwards, and the second camera, with frame \(C_2\), only in part (e).</p>
+</div>
+<figure class="fig"><img src="midterm-cameras.svg" alt="The lab frame, two 1D pinhole cameras and the marker P" style="max-width:620px">
+<figcaption><b>Figure 1.</b> The lab frame \(L\), camera 1 (red), camera 2 (green) and the marker \(P\). Thick side: image line. Dashed: optical axis. Black dot on an image line: image of \(P\). The camera triangles are enlarged. Grid spacing 0.5 m. Camera 2 is used only in part (e).</figcaption></figure>
+<div class="part" id="q3-a"><span class="marks">3 marks</span><span class="lab">(a)</span><p>A marker \(P\) on a patient's knee is at \(\vb{r}_P^{C_1} = \begin{bmatrix} 0.40 & 2.00 \end{bmatrix}^{\top}\) m. At which pixel does its image fall?</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Module 2, <a href="https://siva82kb.github.io/tni-course/lectures/01-kinematics-kinetics/kinematics-kinetics.html#/camera-based-movement-tracking">Camera-based movement tracking</a>: the pinhole camera, from metres to pixels.</p>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<ol>
+<li>A pixel is \(10\ \mu\)m wide, so there are \(s_x = 1 / 0.010 = 100\) pixels per mm.</li>
+<li>The focal length in pixels is \(f_x = f\,s_x = 8 \times 100 = 800\) pixels.</li>
+<li>The pinhole projection gives the pixel, counted from the principal point:
+\[x_p = 640 + f_x\,\frac{x^{C_1}}{z^{C_1}}.\]</li>
+<li>\(x^{C_1} / z^{C_1} = 0.40 / 2.00 = 0.20\). Metres cancel in this ratio.</li>
+<li>\(x_p = 640 + 800 \times 0.20 = 640 + 160 =\) <strong>pixel 800</strong>.</li>
+</ol>
+<p>The same answer in millimetres: the image falls \(f \times 0.20 = 1.6\) mm from the principal point, and \(1.6\) mm is 160 pixels.</p>
+</div></details>
+<div class="part" id="q3-b"><span class="marks">2 marks</span><span class="lab">(b)</span><p>How far must \(P\) move along \(\vb{x}_{C_1}\) for its image to move by one pixel? The study must detect a \(3\) mm sideways shift of the knee. What is the largest distance from the camera at which one pixel is still \(3\) mm or less? How wide is the field of view at that distance, and what does that cost the study?</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Module 2, <a href="https://siva82kb.github.io/tni-course/lectures/01-kinematics-kinetics/kinematics-kinetics.html#/camera-based-movement-tracking">Camera-based movement tracking</a>.</p>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<ol>
+<li>From the projection, a shift \(\Delta x\) at depth \(z\) moves the image by \(f_x\,\Delta x / z\) pixels. For one pixel, \(\Delta x = z / f_x\).</li>
+<li>At \(z = 2.00\) m: \(\Delta x = 2.00 / 800 = 0.0025\) m, which is <strong>2.5 mm</strong>.</li>
+<li>For one pixel to be \(3\) mm or less: \(z \le 0.003 \times 800 =\) <strong>2.4 m</strong>.</li>
+<li>The sensor has 1280 pixels, each worth \(3\) mm at that distance. The field of view is \(1280 \times 3\ \text{mm} =\) <strong>3.84 m</strong> wide.</li>
+<li>The cost: the patient must stay within \(2.4\) m of the camera and inside a width of \(3.84\) m. A long walkway does not fit. Resolution and field of view trade against each other.</li>
+</ol>
+</div></details>
+<div class="part" id="q3-c"><span class="marks">3 marks</span><span class="lab">(c)</span><p>The lab frame \(L\) lies in the same plane, with positions written \(\vb{r}^L = \begin{bmatrix} x^L & z^L \end{bmatrix}^{\top}\). The camera's pinhole is at \(\vb{o}_{C_1}^L = \begin{bmatrix} 1.0 & 0.5 \end{bmatrix}^{\top}\) m. In \(L\), the camera's axes are \(\vb{x}_{C_1} = \begin{bmatrix} 0.6 & 0.8 \end{bmatrix}^{\top}\) and \(\vb{z}_{C_1} = \begin{bmatrix} -0.8 & 0.6 \end{bmatrix}^{\top}\). Write \(\vb{R}_{C_1}^L\) and the homogeneous transformation \(\vb{H}_{C_1}^L\). Find \(\vb{r}_P^L\).</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Module 2, <a href="https://siva82kb.github.io/tni-course/lectures/01-kinematics-kinetics/kinematics-kinetics.html#/different-reference-frames-in-2d">Different reference frames in 2D</a>: rotation matrices and homogeneous transformations.</p>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<ol>
+<li>The columns of \(\vb{R}_{C_1}^L\) are the axes of \(C_1\) written in \(L\):
+\[\vb{R}_{C_1}^L = \begin{bmatrix} 0.6 & -0.8 \\ 0.8 & 0.6 \end{bmatrix}.\]</li>
+<li>The homogeneous transformation holds the rotation and the position of the origin:
+\[\vb{H}_{C_1}^L = \begin{bmatrix} \vb{R}_{C_1}^L & \vb{o}_{C_1}^L \\ \vb{0}^{\top} & 1 \end{bmatrix} = \begin{bmatrix} 0.6 & -0.8 & 1.0 \\ 0.8 & 0.6 & 0.5 \\ 0 & 0 & 1 \end{bmatrix}.\]</li>
+<li>Change frames: \(\vb{r}_P^L = \vb{R}_{C_1}^L\,\vb{r}_P^{C_1} + \vb{o}_{C_1}^L\).</li>
+<li>First row: \(0.6 \times 0.40 - 0.8 \times 2.00 + 1.0 = 0.24 - 1.60 + 1.0 = -0.36\) m.</li>
+<li>Second row: \(0.8 \times 0.40 + 0.6 \times 2.00 + 0.5 = 0.32 + 1.20 + 0.5 = 2.02\) m.</li>
+</ol>
+<p>\[\vb{r}_P^L = \begin{bmatrix} -0.36 \\ 2.02 \end{bmatrix}\ \text{m}.\]</p>
+<p>Figure 1 is to scale, so you can check the answer against the grid.</p>
+</div></details>
+<div class="part" id="q3-d"><span class="marks">2 marks</span><span class="lab">(d)</span><p>Suppose you have only the pixel reading from (a), not \(\vb{r}_P^{C_1}\). Write, in frame \(L\), the set of all points that give this reading. What is the least you must add to the set-up to locate \(P\)?</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Module 2, <a href="https://siva82kb.github.io/tni-course/lectures/01-kinematics-kinetics/kinematics-kinetics.html#/camera-based-movement-tracking">Camera-based movement tracking</a>: one camera gives a ray, and two cameras give a point.</p>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<ol>
+<li>A pixel gives a direction and no distance. In the camera frame the direction is
+\[\vb{d}^{C_1} = \begin{bmatrix} (800 - 640)/800 \\ 1 \end{bmatrix} = \begin{bmatrix} 0.2 \\ 1 \end{bmatrix}.\]</li>
+<li>Every point \(\lambda\,\vb{d}^{C_1}\) with \(\lambda > 0\) gives pixel 800.</li>
+<li>Rotate the direction into \(L\):
+\[\vb{R}_{C_1}^L\,\vb{d}^{C_1} = \begin{bmatrix} 0.6 \times 0.2 - 0.8 \times 1 \\ 0.8 \times 0.2 + 0.6 \times 1 \end{bmatrix} = \begin{bmatrix} -0.68 \\ 0.76 \end{bmatrix}.\]</li>
+<li>The set is a ray from the pinhole:
+\[\vb{r}^L = \begin{bmatrix} 1.0 \\ 0.5 \end{bmatrix} + \lambda \begin{bmatrix} -0.68 \\ 0.76 \end{bmatrix}, \qquad \lambda > 0.\]
+   The marker \(P\) is the point with \(\lambda = 2\).</li>
+<li>To locate \(P\), add a second camera with a known pose, whose ray crosses this one. Any other measurement of depth also works.</li>
+</ol>
+</div></details>
+<div class="part" id="q3-e"><span class="marks">2 marks</span><span class="lab">(e)</span><p>A second camera is added and the two are calibrated. Later, someone bumps the second camera and turns it by \(+1^\circ\). Nobody notices. Is the resulting error in the marker's position random or systematic? Estimate its size for a marker \(2\) m from that camera. Give one check, done at the start of each session, that would catch it.</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Module 2, <a href="https://siva82kb.github.io/tni-course/lectures/01-kinematics-kinetics/kinematics-kinetics.html#/camera-based-movement-tracking">Camera-based movement tracking</a>: calibration, and the practical problems of camera tracking.</p>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<p><strong>Systematic.</strong> Every ray from that camera is turned by \(1^\circ\), on every trial. Repeating a trial gives the same wrong answer, so repeating does not show the error.</p>
+<figure class="fig"><img src="midterm-bump.svg" alt="Camera 2 turned about its pinhole, its misplaced ray, and the estimated marker P' beside the true marker P" style="max-width:620px">
+<figcaption>Camera 2 as calibrated (solid) and after the bump (light, dashed). The bumped camera sees \(P\) on a different pixel. The old calibration places that pixel on the old image line (hollow dot), so the system casts the orange ray. It meets camera 1's ray, which has not changed, at \(P'\). The two rays cross at about \(95^\circ\), so the sideways shift of camera 2's ray is almost all position error. The turn is drawn as \(15^\circ\) so that it can be seen.</figcaption></figure>
+
+<p><strong>Its size.</strong> The size of the error in \(P\)'s estimation will depend on the angle at \(P\) between the rays from the two cameras. The error is minimum when this angle is \(90^\circ\). A ray turned by \(1^\circ\) moves sideways by \(2 \tan 1^\circ = 2 \times 0.0175 = 0.035\) m at a distance of \(2\) m. The error is about <strong>35 mm</strong>. The sign of the turn sets the direction of the shift and not its size.</p>
+<figure class="fig"><iframe src="bump-angle.html" title="Error from the bumped camera against the angle between the two rays" style="width:100%; height:500px; border:none;"></iframe>
+<figcaption>Move camera 1 around a circle centred on \(P\), always pointing at \(P\). The dotted line is every point the bumped camera 2 could report for \(P\). Camera 1's ray is correct, so the estimate \(P'\) is where it meets the dotted line. The error is smallest when the rays cross at about \(90^\circ\), and it grows quickly as they become parallel. The plot is always for the true \(1^\circ\) turn.</figcaption></figure>
+
+<p><strong>The check.</strong> Keep a reference marker fixed at a known point in the lab. At the start of each session, measure it with the calibration in use and compare the result with its known position. If the two do not agree, a camera has moved, and only then is a new calibration needed.</p>
+<p>The same check works camera by camera: compare the pixel at which each camera sees the reference marker with the pixel stored at calibration. For a camera like camera 1, a turn of \(1^\circ\) moves the image by \(f_x \tan 1^\circ = 14\) pixels, which is easy to see.</p>
+<p>A new calibration at the start of every session, or a wand with two markers a known distance apart, also catches the error. Both take longer than the fixed marker.</p>
+<div class="mistake"><div class="mt">A common wrong answer</div>
+<p>"Repeat the trial" or "average more trials" does not work. The error is the same every time, so the average is just as wrong.</p>
+</div>
+</div></details>
+<h2 id="q4"><span class="marks">12 marks</span><span class="n">4</span>A wearable sensor and a joint encoder</h2>
+<div class="part" id="q4-a"><span class="marks">2 marks</span><span class="lab">(a)</span><p>An IMU is strapped to the trunk of a patient who sits still. Its accelerometer reads, in m/s\(^2\),
+\[\vb{a}^S = \begin{bmatrix} 0 & 3.36 & 9.22 \end{bmatrix}^{\top}.\]
+Find the angle between the sensor's \(\vb{z}_S\) axis and the vertical.</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Module 2, <a href="https://siva82kb.github.io/tni-course/lectures/01-kinematics-kinetics/kinematics-kinetics.html#/inertial-measurement-units-6">Inertial measurement units</a>: what an accelerometer measures, and tilt from gravity.</p>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<ol>
+<li>A still accelerometer reads gravity alone. The reading points along the upward vertical and has magnitude \(g\).</li>
+</ol>
+<figure class="fig"><img src="midterm-imu.svg" alt="Side view of a seated patient leaning forward, with the IMU on the back and its axes drawn" style="max-width:340px">
+<figcaption>Side view. The IMU sits on the back of the trunk, with \(\vb{z}_S\) along the trunk, \(\vb{y}_S\) out of the back and \(\vb{x}_S\) out of the page. The reading has no \(\vb{x}_S\) component, so the vertical lies in the plane of \(\vb{y}_S\) and \(\vb{z}_S\). Its positive \(\vb{y}_S\) component means \(\vb{z}_S\) leans away from \(\vb{y}_S\), here forward. Not to scale.</figcaption></figure>
+<ol start="2">
+<li>Check the magnitude: \(\sqrt{0^2 + 3.36^2 + 9.22^2} = \sqrt{11.29 + 85.01} = 9.81\) m/s\(^2\). This is \(g\), so the sensor is still.</li>
+<li>Note that the angle of the trunk with respect to gravity is the pitch angle, which we can estimate with an accelerometer. The component along \(\vb{z}_S\) is \(g \cos\phi\), where \(\phi\) is the angle between \(\vb{z}_S\) and the vertical: \(\cos\phi = 9.22 / 9.81 = 0.940\).</li>
+<li>\(\phi =\) <strong>20°</strong>.</li>
+</ol>
+<p>The same angle from the two components: \(\tan\phi = 3.36 / 9.22 = 0.364\), so \(\phi = 20°\).</p>
+</div></details>
+<div class="part" id="q4-b"><span class="marks">2 marks</span><span class="lab">(b)</span><p>The patient starts to stand up, and the accelerometer reads \(\begin{bmatrix} 0 & 4.20 & 10.90 \end{bmatrix}^{\top}\) m/s\(^2\). Apply the method of (a) to this reading and compute the angle. Should you trust that angle? How can you decide, from the reading alone, whether you can trust it?</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Module 2, <a href="https://siva82kb.github.io/tni-course/lectures/01-kinematics-kinetics/kinematics-kinetics.html#/inertial-measurement-units-6">Inertial measurement units</a>: the assumptions behind tilt from an accelerometer.</p>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<ol>
+<li>From the two components: \(\tan\phi = 4.20 / 10.90 = 0.385\), so \(\phi =\) <strong>21.1°</strong>.</li>
+<li>Check the magnitude of the reading: \(\sqrt{4.20^2 + 10.90^2} = \sqrt{17.64 + 118.81} = 11.68\) m/s\(^2\).</li>
+<li>This is not \(9.81\) m/s\(^2\). The sensor is accelerating.</li>
+<li>The reading is now gravity plus the body's own acceleration. Its direction is no longer the vertical.</li>
+</ol>
+<p><strong>Do not trust the angle.</strong> The test, from the reading alone, is the magnitude: if it is not \(g\), the tilt is wrong.</p>
+<p>A magnitude equal to \(g\) is necessary for trusting the tilt. It is not sufficient, because an acceleration can change the direction of the reading and leave its magnitude near \(g\).</p>
+<div class="mistake"><div class="mt">A common wrong answer</div>
+<p>If you used \(\cos\phi = a_z / g\) in part (a), here you get \(10.90 / 9.81 = 1.11\), and no angle has a cosine above 1. That is not an arithmetic slip. It is the same finding: one axis reads more than \(g\), so the sensor cannot be still.</p>
+</div>
+</div></details>
+<div class="part" id="q4-c"><span class="marks">3 marks</span><span class="lab">(c)</span><p>The gyroscope axis that senses the trunk's forward lean has an unknown bias of \(0.2^\circ\)/s. The angle is found by integrating the gyroscope alone over a \(60\) s test. What is the error of the trunk lean angle at the end? The trunk leans by about \(40^\circ\) in this test. Is the error acceptable? Give two things you would do about it, one before the test and one in the processing.</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Module 2, <a href="https://siva82kb.github.io/tni-course/lectures/01-kinematics-kinetics/kinematics-kinetics.html#/inertial-measurement-units-15">Inertial measurement units</a>: gyroscope bias, and drift on integration.</p>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<ol>
+<li>Integration turns a constant bias into an error that grows with time: error \(=\) bias \(\times\) time.</li>
+<li>Error at the end: \(0.2 \times 60 =\) <strong>12°</strong>.</li>
+<li>Compared with the lean: \(12 / 40 = 30\) %. <strong>Not acceptable.</strong></li>
+</ol>
+<p><strong>Before the test.</strong> Record the gyroscope for a few seconds with the patient still. Its mean is the bias. Subtract it from the readings of the test. Do this in every session, because the bias changes between power cycles and with temperature.</p>
+<p><strong>In the processing.</strong> Use a complementary filter. It takes the fast changes of the angle from the gyroscope and the slow reference from the accelerometer's tilt. The accelerometer's tilt does not drift, so the error of the gyroscope cannot build up.</p>
+</div></details>
+<div class="part" id="q4-d"><span class="marks">2 marks</span><span class="lab">(d)</span><p>A knee goniometer measures the joint angle with an optical quadrature encoder. The code wheel has \(N = 500\) slots, and an x4 decoder samples the two channels every \(0.5\) ms. What angle is one count? What is the fastest rotation the decoder can follow without missing a count?</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Module 2, <a href="https://siva82kb.github.io/tni-course/lectures/01-kinematics-kinetics/kinematics-kinetics.html#/encoders-5">Encoders</a>: quadrature decoding and resolution.</p>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<ol>
+<li>An x4 decoder counts every edge of both channels: \(4 \times 500 = 2000\) counts per revolution.</li>
+<li>One count is \(360 / 2000 =\) <strong>0.18°</strong>.</li>
+<li>The decoder can follow at most one count per sample. It samples every \(0.5\) ms, which is \(2000\) samples per second, so at most \(2000\) counts per second.</li>
+<li>Fastest rotation: \(2000 \times 0.18 =\) <strong>360°/s</strong>.</li>
+</ol>
+</div></details>
+<div class="part" id="q4-e"><span class="marks">3 marks</span><span class="lab">(e)</span><p>In a fast test the knee turns at \(450^\circ\)/s. What happens to the angle the decoder reports, during the test and after it? Give one change to the system that fixes this, and say what it costs.</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Module 2, <a href="https://siva82kb.github.io/tni-course/lectures/01-kinematics-kinetics/kinematics-kinetics.html#/encoders">Encoders</a>: missed edges, and relative against absolute encoders.</p>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<ol>
+<li>\(450^\circ\)/s is \(450 / 0.18 = 2500\) counts per second. The decoder takes only \(2000\) samples per second, so the wheel moves more than one count per sample.</li>
+</ol>
+<p><strong>During the test.</strong> In some samples both channels have changed since the last sample. The decoder cannot tell which changed first, so it cannot tell the direction, and it loses counts. The reported angle falls behind the knee.</p>
+<figure class="fig"><iframe src="encoder-sampling.html" title="Quadrature channels sampled every 0.5 ms, and the angle the decoder reports" style="width:100%; height:520px; border:none;"></iframe>
+<figcaption>Channels A and B at a constant speed, sampled every \(0.5\) ms. At \(450^\circ\)/s the wheel moves \(1.25\) counts per sample, so one sample in four sees both channels change (orange). The simulated decoder counts nothing for such a sample, so the reported angle falls behind. At \(360^\circ\)/s no sample sees both channels change.</figcaption></figure>
+
+<p><strong>After the test.</strong> The encoder is relative: it only counts changes. Lost counts are never recovered. Every later angle is wrong by the same amount, until the goniometer is set to a known angle again.</p>
+<p><strong>A fix, with its cost.</strong> Any one of these.</p>
+<table>
+<thead>
+<tr>
+<th>Fix</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sample faster, or decode on interrupts or in hardware</td>
+<td>A faster or dedicated decoder</td>
+</tr>
+<tr>
+<td>A code wheel with fewer slots. \(N = 250\) gives \(720^\circ\)/s</td>
+<td>A coarser angle, \(0.36^\circ\) per count</td>
+</tr>
+<tr>
+<td>An absolute encoder</td>
+<td>A more expensive sensor</td>
+</tr>
+</tbody>
+</table>
+</div></details>
+<h2 id="q5"><span class="marks">12 marks</span><span class="n">5</span>A knee strength rig</h2>
+<div class="stem">
+<p>The patient sits and pushes the shank against a strap at the ankle (Figure 2). The strap pulls on an S-type load cell with four strain gauges in a full bridge. The cell is rated for \(1000\) N and has a rated output of \(2\) mV/V. It is excited with \(V_{ex} = 5\) V.</p>
+</div>
+<figure class="fig"><img src="midterm-rig.svg" alt="A seated patient pushing the shank against a strap that pulls on a load cell" style="max-width:420px">
+<figcaption><b>Figure 2.</b> The rig. Not to scale.</figcaption></figure>
+<div class="part" id="q5-a"><span class="marks">2 marks</span><span class="lab">(a)</span><p>What is the bridge output at the rated load? What is the sensitivity in \(\mu\)V/N? What is the output when the patient pushes with \(300\) N?</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Module 2, <a href="https://siva82kb.github.io/tni-course/lectures/01-kinematics-kinetics/kinematics-kinetics.html#/kinetic-measurands-12">Kinetic measurands</a>: strain-gauge load cells and the rated output in mV/V.</p>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<ol>
+<li>The rated output is per volt of excitation. At the rated load the bridge gives \(2\ \text{mV/V} \times 5\ \text{V} =\) <strong>10 mV</strong>.</li>
+<li>That output belongs to \(1000\) N, so the sensitivity is \(10\ \text{mV} / 1000\ \text{N} = 0.010\) mV/N, which is <strong>10 μV/N</strong>.</li>
+<li>At \(300\) N: \(300 \times 10\ \mu\text{V} = 3000\ \mu\text{V} =\) <strong>3 mV</strong>.</li>
+</ol>
+</div></details>
+<div class="part" id="q5-b"><span class="marks">2 marks</span><span class="lab">(b)</span><p>The room warms up and the resistance of all four gauges rises by the same amount. Explain, from how the bridge is built, why the reading at zero load does not move.</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Module 2, <a href="https://siva82kb.github.io/tni-course/lectures/01-kinematics-kinetics/kinematics-kinetics.html#/kinetic-measurands">Kinetic measurands</a>: the Wheatstone bridge and what it cancels.</p>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<ol>
+<li>The bridge is two voltage dividers side by side, each made of two gauges, both fed from \(V_{ex}\). The output is the difference between the midpoints of the two dividers.</li>
+<li>The midpoint of a divider sits at the ratio of one gauge to the sum of the two. At zero load the two gauges are equal, so the midpoint sits at \(V_{ex}/2\).</li>
+<li>If both gauges of a divider rise by the same amount \(\delta\), the ratio is \((R + \delta) / (2R + 2\delta) = 1/2\). The midpoint stays at \(V_{ex}/2\).</li>
+<li>This holds for both dividers, so their difference stays at zero.</li>
+</ol>
+<p>The bridge responds only to changes that differ between its arms. A change common to all four gauges cancels.</p>
+</div></details>
+<div class="part" id="q5-c"><span class="marks">3 marks</span><span class="lab">(c)</span><p>The bridge output goes to a 24-bit converter with a programmable amplifier. The converter uses \(V_{ex}\) as its reference, and the size of one step, referred to the input, is
+\[\text{step} = \frac{V_{REF}}{\text{Gain} \times 2^{23}}.\]
+The gain is 32. At this setting the noise referred to the input is \(50\) nV. Find the step and the noise in newtons. Which of the two sets the smallest change in force you can see? Does the cell's largest output fit the input range at this gain?</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Module 2, <a href="https://siva82kb.github.io/tni-course/lectures/01-kinematics-kinetics/kinematics-kinetics.html#/analog-front-ends-3">Analog front ends</a>: the step of the converter, signal against noise, and the input range.</p>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<ol>
+<li>\(2^{23} = 8\,388\,608\).</li>
+<li>The step is \(5 / (32 \times 8\,388\,608) = 1.86 \times 10^{-8}\) V, which is \(18.6\) nV.</li>
+<li>Divide by the sensitivity, \(10\ \mu\)V/N \(= 10\,000\) nV/N. The step is \(18.6 / 10\,000 =\) <strong>0.0019 N</strong>.</li>
+<li>The noise is \(50 / 10\,000 =\) <strong>0.005 N</strong>.</li>
+<li>The noise is about three steps. <strong>The noise</strong> sets the smallest change you can see. The 24 bits are not the resolution.</li>
+<li>The range at the input is \(\pm V_{REF} / \text{Gain} = \pm 5 / 32 = \pm 0.156\) V, which is \(\pm 156\) mV.</li>
+<li>The cell gives at most \(10\) mV. <strong>It fits</strong>, with room to spare.</li>
+</ol>
+</div></details>
+<div class="part" id="q5-d"><span class="marks">3 marks</span><span class="lab">(d)</span><p>The strap is \(0.35\) m from the knee axis, and the patient pushes with \(300\) N. What is the knee moment? Six weeks later the strap is placed \(3\) cm closer to the knee, and the patient produces the same knee moment. What force does the rig read? The clinic records force only. What will it conclude, and what should it record instead?</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Module 2, <a href="https://siva82kb.github.io/tni-course/lectures/01-kinematics-kinetics/kinematics-kinetics.html#/kinetic-measurands-20">Kinetic measurands</a>: force is not moment, and measuring muscle strength.</p>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<ol>
+<li>The moment is force times lever arm: \(M = 300 \times 0.35 =\) <strong>105 N m</strong>.</li>
+<li>Six weeks later the lever arm is \(0.35 - 0.03 = 0.32\) m.</li>
+<li>The same moment needs a force of \(F = 105 / 0.32 =\) <strong>328 N</strong>.</li>
+<li>That is \((328.1 - 300) / 300 = 9.4\) % more force.</li>
+</ol>
+<p><strong>What the clinic concludes.</strong> It sees the force rise from \(300\) N to \(328\) N and concludes that the patient became 9 % stronger. The patient did not. Only the strap moved.</p>
+<p><strong>What to record.</strong> Measure the lever arm at every session and report the <strong>moment</strong>. Or fix the position of the strap with a mark or a jig, so the lever arm is the same every time.</p>
+</div></details>
+<div class="part" id="q5-e"><span class="marks">2 marks</span><span class="lab">(e)</span><p>Before every session the therapist reads the cell with no load and subtracts this value from all later readings. Name two errors that this removes and two that it does not.</p>
+</div>
+<details class="hint"><summary>Hint</summary><div class="body">
+<p>Module 2, <a href="https://siva82kb.github.io/tni-course/lectures/01-kinematics-kinetics/kinematics-kinetics.html#/kinetic-measurands">Kinetic measurands</a> and <a href="https://siva82kb.github.io/tni-course/lectures/01-kinematics-kinetics/kinematics-kinetics.html#/analog-front-ends">Analog front ends</a>: offset, tare and calibration.</p>
+</div></details>
+<details class="answer"><summary>Worked answer</summary><div class="body">
+<p>Subtracting the no-load reading is a tare. It removes whatever is the same at every load.</p>
+<table>
+<thead>
+<tr>
+<th>Removed by the tare</th>
+<th>Not removed by the tare</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The bridge's own imbalance at zero load</td>
+<td>An error in the sensitivity (gain)</td>
+</tr>
+<tr>
+<td>The amplifier's offset</td>
+<td>Nonlinearity and hysteresis</td>
+</tr>
+<tr>
+<td>The weight of the strap and fittings</td>
+<td>Drift of the zero during the session</td>
+</tr>
+<tr>
+<td>Slow drift of the zero since the last session</td>
+<td>The lever arm error of part (d)</td>
+</tr>
+</tbody>
+</table>
+<p>A tare fixes an offset. It fixes nothing that scales with the load.</p>
+</div></details>
+
+</main>
+</div>
+<div class="foot"><div class="in">&copy; 2026 Sivakumar Balasubramanian &middot; Transducers &amp; Instrumentation, Department of Bioengineering &middot; Christian Medical College Vellore.<br>Released under the <a href="https://github.com/siva82kb/tni-course/blob/main/LICENSE">MIT License</a>, like the rest of the course materials: you may use, copy and adapt these notes, figures and code freely, keeping the copyright notice.</div></div>
+<script>
+(function () {
+  var all = function () { return document.querySelectorAll('details.answer'); };
+  var set = function (v) { all().forEach(function (d) { d.open = v; }); };
+  document.getElementById('open-all').addEventListener('click', function () { set(true); });
+  document.getElementById('close-all').addEventListener('click', function () { set(false); });
+  window.addEventListener('beforeprint', function () {                  // a printout shows every hint and answer
+    set(true); document.querySelectorAll('details.hint').forEach(function (d) { d.open = true; });
+  });
+})();
+</script>
+</body>
+</html>
