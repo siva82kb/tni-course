@@ -156,7 +156,11 @@ details.answer .body td, details.answer .body th { font-variant-numeric: tabular
 .tools button { font: 500 12.5px/1 var(--sans); padding: 7px 12px; border: 1px solid var(--silver); border-radius: 3px;
                 background: var(--silver-lt); color: var(--slate); cursor: pointer; }
 .tools button:hover { border-color: var(--blue); color: var(--blue); }
-@media print { .tools { display: none; } details.answer, details.hint { break-inside: avoid; } }
+.pdf { margin: 0 0 26px; font: 500 13.5px/1.4 var(--sans); }
+.pdf a { display: inline-block; padding: 7px 12px; border: 1px solid var(--blue); border-radius: 3px; background: var(--blue-lt);
+         color: var(--blue); text-decoration: none; }
+.pdf a:hover { background: var(--blue); color: #fff; }
+@media print { .tools, .pdf { display: none; } details.answer, details.hint { break-inside: avoid; } }
 </style>
 </head>
 <body>
@@ -787,8 +791,8 @@ The gain is 32. At this setting the noise referred to the input is \(50\) nV. Fi
 (function () {
   var all = function () { return document.querySelectorAll('details.answer'); };
   var set = function (v) { all().forEach(function (d) { d.open = v; }); };
-  document.getElementById('open-all').addEventListener('click', function () { set(true); });
-  document.getElementById('close-all').addEventListener('click', function () { set(false); });
+  var on = function (id, v) { var b = document.getElementById(id); if (b) b.addEventListener('click', function () { set(v); }); };
+  on('open-all', true); on('close-all', false);           // a questions-only page has no buttons
   window.addEventListener('beforeprint', function () {                  // a printout shows every hint and answer
     set(true); document.querySelectorAll('details.hint').forEach(function (d) { d.open = true; });
   });

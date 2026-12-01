@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mid-term make-up questions</title>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], tags: 'ams',
+           macros: { vb: ['\\mathbf{#1}', 1] } },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script id="MathJax-script" defer src="../../lectures/01-kinematics-kinetics/interactive/vendor/tex-svg.js"></script>
+<style>
+:root { --blue:#1B4F8A; --blue-dk:#123462; --blue-lt:#EAF1F8; --silver:#8E9BAA; --silver-lt:#F0F3F6;
+        --charcoal:#2D2D2D; --slate:#3A3A3A; --warmgray:#718096; --crimson:#A51C30;
+        --rule:#E2E8F0; --paper:#fff; --tint:#F7FAFC; --code:#F5F7FA;
+        --sans:"Raleway", "Inter", -apple-system, "Segoe UI", sans-serif;
+        --serif:"Linux Libertine O", Libertine, Palatino, "Palatino Linotype", Georgia, serif; }
+@font-face { font-family:"Raleway"; font-weight:400; font-style:normal; src:url("fonts/raleway-400.ttf") format("truetype"); }
+@font-face { font-family:"Raleway"; font-weight:500; font-style:normal; src:url("fonts/raleway-500.ttf") format("truetype"); }
+@font-face { font-family:"Raleway"; font-weight:600; font-style:normal; src:url("fonts/raleway-600.ttf") format("truetype"); }
+* { box-sizing: border-box; }
+html { background: var(--paper); }
+body { margin: 0; color: var(--slate); font: 17px/1.55 var(--serif); }
+
+/* ---- course banner, in the style of the site's title block ---- */
+.banner { background: linear-gradient(135deg, var(--blue-dk) 0%, var(--blue) 70%, #2a66a8 100%);
+          color: #fff; border-bottom: 4px solid var(--silver); font-family: var(--sans); }
+.banner .in { max-width: 1060px; margin: 0 auto; padding: 22px 28px 18px; display: flex; flex-wrap: wrap;
+              align-items: flex-end; justify-content: space-between; gap: 10px 32px; }
+.banner .course { font-size: 22px; font-weight: 500; letter-spacing: .01em; line-height: 1.2; }
+.banner .dept { font-size: 12.5px; font-weight: 400; opacity: .85; margin-top: 4px; letter-spacing: .02em; }
+.banner .kind { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; opacity: .9;
+                border: 1px solid rgba(255,255,255,.55); border-radius: 3px; padding: 3px 8px; margin-bottom: 2px; }
+.crumbs { background: var(--silver-lt); border-bottom: 1px solid var(--rule); font-family: var(--sans); font-size: 12.5px; }
+.crumbs .in { max-width: 1060px; margin: 0 auto; padding: 8px 28px; color: var(--warmgray);
+              display: flex; justify-content: space-between; align-items: baseline; gap: 24px; flex-wrap: wrap; }
+.crumbs .nav { white-space: nowrap; }
+.crumbs .nav .sep2 { margin: 0 10px; opacity: .6; }
+.crumbs a { color: var(--blue); text-decoration: none; font-weight: 500; }
+.crumbs a:hover { text-decoration: underline; }
+.crumbs .sep { margin: 0 8px; opacity: .6; }
+.crumbs .here { color: var(--charcoal); }
+
+/* ---- page frame ---- */
+.wrap { display: grid; grid-template-columns: 220px minmax(0, 760px); gap: 48px; max-width: 1060px; margin: 0 auto; padding: 36px 28px 60px; }
+nav { position: sticky; top: 24px; align-self: start; font: 13px/1.5 var(--sans); color: var(--warmgray); }
+nav .t { text-transform: uppercase; letter-spacing: .1em; font-size: 10.5px; font-weight: 600; margin-bottom: 10px; color: var(--silver); }
+nav ol { list-style: none; margin: 0; padding: 0; }
+nav li { margin: 0 0 6px; }
+nav a { color: inherit; text-decoration: none; border-bottom: 1px solid transparent; }
+nav a:hover { color: var(--blue); border-color: var(--blue); }
+nav .back { margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--rule); }
+nav .back a { color: var(--blue); font-weight: 500; }
+
+/* ---- headings and text ---- */
+header h1 { font-family: var(--sans); font-size: 30px; line-height: 1.2; font-weight: 600; margin: 0 0 6px; color: var(--charcoal); letter-spacing: -.01em; }
+header .sub { color: var(--warmgray); font-size: 18px; margin: 0 0 18px; }
+header .meta { font: 12.5px/1.5 var(--sans); color: var(--warmgray); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 10px 0; margin-bottom: 36px; }
+h2 { font-family: var(--sans); font-size: 22px; font-weight: 600; margin: 48px 0 12px; padding-top: 10px; border-top: 2px solid var(--silver); color: var(--charcoal); letter-spacing: -.005em; }
+h2 .n { color: var(--blue); font-weight: 500; margin-right: 10px; }
+h3 { font-family: var(--sans); font-size: 16px; font-weight: 600; margin: 28px 0 8px; color: var(--blue); letter-spacing: .01em; }
+h2:target, h3:target { scroll-margin-top: 24px; }
+p { margin: 0 0 14px; }
+em.term { font-style: normal; color: var(--crimson); }
+.lead { font-size: 18.5px; }
+a { color: var(--blue); }
+a.sec { color: var(--blue); text-decoration: none; border-bottom: 1px dotted var(--blue); white-space: nowrap; }
+a.sec:hover { border-bottom-style: solid; }
+
+/* ---- code, notes, tables, figures ---- */
+figure.code { margin: 16px 0 22px; border: 1px solid var(--rule); border-radius: 4px; background: var(--code); }
+figure.code figcaption { font: 11.5px/1.4 var(--sans); color: var(--warmgray); padding: 6px 12px; border-bottom: 1px solid var(--rule); letter-spacing: .02em; }
+figure.code figcaption b { color: var(--blue); font-weight: 600; }
+pre { margin: 0; padding: 12px 14px; overflow-x: auto; font: 12.5px/1.5 "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; color: #1A202C; }
+.note { border-left: 3px solid var(--blue); background: var(--blue-lt); padding: 10px 16px; margin: 16px 0 20px; font-size: 15.5px; }
+.note.warn { border-color: var(--crimson); background: var(--tint); }
+.note b { color: var(--blue); } .note.warn b { color: var(--crimson); }
+table { border-collapse: collapse; margin: 12px 0 22px; font-size: 15.5px; width: 100%; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 600 11px/1.4 var(--sans); text-transform: uppercase; letter-spacing: .08em; color: var(--silver); }
+td code, p code, li code { font: 13px "SF Mono", Menlo, Consolas, monospace; background: var(--code); padding: 1px 5px; border-radius: 3px; }
+ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0 0 18px; }
+ol.steps > li { counter-increment: s; position: relative; padding-left: 44px; margin: 0 0 14px; }
+ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 2px; width: 28px; height: 28px; border-radius: 50%; background: var(--blue); color: #fff; font: 600 14px/28px var(--sans); text-align: center; }
+ol.refs { padding-left: 22px; font-size: 15.5px; } ol.refs li { margin-bottom: 8px; }
+figure.fig { margin: 18px 0 26px; }
+figure.fig img { display: block; width: 100%; max-width: 720px; height: auto; margin: 0 auto; }
+figure.fig figcaption { font: 13.5px/1.5 var(--sans); color: var(--warmgray); margin: 10px auto 0; max-width: 680px; }
+mjx-container[display="true"] { margin: 14px 0 18px !important; overflow-x: auto; overflow-y: hidden; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+
+/* ---- previous / next, at the end of every note ---- */
+.pn { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin: 48px 0 0;
+      padding-top: 14px; border-top: 2px solid var(--silver); font: 14px/1.4 var(--sans); }
+.pn a { color: var(--blue); text-decoration: none; font-weight: 500; }
+.pn a:hover { text-decoration: underline; }
+.pn .next { text-align: right; }
+.pn .all { color: var(--warmgray); font-size: 12.5px; white-space: nowrap; }
+
+/* ---- footer ---- */
+.foot { border-top: 1px solid var(--rule); background: var(--silver-lt); font: 12.5px/1.6 var(--sans); color: var(--warmgray); }
+.foot .in { max-width: 1060px; margin: 0 auto; padding: 16px 28px 22px; }
+.foot a { color: var(--blue); text-decoration: none; }
+.foot a:hover { text-decoration: underline; }
+
+@media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } nav { position: static; } .cols { grid-template-columns: 1fr; } }
+@media print { nav, .crumbs { display: none; } .banner { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+               .wrap { grid-template-columns: 1fr; padding: 0; } body { font-size: 11.5pt; } figure.code { break-inside: avoid; } }
+
+.draft { background: var(--crimson); color: #fff; font: 600 13px/1.4 var(--sans); text-align: center; padding: 6px 12px; }
+h2 .marks, .part .marks { float: right; font: 600 12px/1.4 var(--sans); color: var(--warmgray); letter-spacing: .04em;
+                          border: 1px solid var(--rule); border-radius: 3px; padding: 2px 8px; background: #fff; }
+h2 .marks { margin-top: 4px; }
+.stem { border: 1px solid var(--rule); border-left: 3px solid var(--silver); background: var(--silver-lt);
+        padding: 12px 18px 2px; margin: 14px 0 20px; }
+.part { border-left: 3px solid var(--blue); padding: 2px 0 2px 16px; margin: 30px 0 10px; }
+.part .lab { font: 600 15px/1.4 var(--sans); color: var(--blue); margin-right: 8px; }
+.part p:first-of-type { display: inline; }
+.part table, .stem table { width: auto; margin: 12px 0 14px; }
+.part td, .part th, .stem td, .stem th { text-align: center; font-variant-numeric: tabular-nums; }
+.part td:first-child, .part th:first-child, .stem td:first-child, .stem th:first-child { text-align: left; }
+.part th, .stem th { text-transform: none; letter-spacing: 0; font: 600 13px/1.4 var(--sans); color: var(--warmgray); }
+.purpose { border: 1px solid var(--blue); border-left: 6px solid var(--blue); background: var(--blue-lt); border-radius: 4px;
+           padding: 16px 22px 6px; margin: 0 0 26px; font-size: 19.5px; line-height: 1.5; color: var(--charcoal); }
+.purpose .pt { font: 600 11.5px/1.4 var(--sans); text-transform: uppercase; letter-spacing: .12em; color: var(--blue); margin-bottom: 6px; }
+details.hint { margin: 0 0 8px 19px; border: 1px dashed var(--silver); border-radius: 4px; background: var(--silver-lt); }
+details.hint > summary { cursor: pointer; list-style: none; padding: 7px 14px; font: 600 12.5px/1.4 var(--sans);
+                         color: var(--slate); letter-spacing: .04em; text-transform: uppercase; user-select: none; }
+details.hint > summary::-webkit-details-marker { display: none; }
+details.hint > summary::before { content: "+"; display: inline-block; width: 16px; font-weight: 600; }
+details.hint[open] > summary::before { content: "\2212"; }
+details.hint[open] > summary { border-bottom: 1px dashed var(--silver); }
+details.hint .body { padding: 10px 18px 0; font-size: 16px; }
+details.hint .body ol, details.hint .body ul { padding-left: 22px; margin: 0 0 14px; }
+details.answer { margin: 0 0 8px 19px; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
+details.answer > summary { cursor: pointer; list-style: none; padding: 7px 14px; font: 600 12.5px/1.4 var(--sans);
+                           color: var(--blue); letter-spacing: .04em; text-transform: uppercase; user-select: none; }
+details.answer > summary::-webkit-details-marker { display: none; }
+details.answer > summary::before { content: "+"; display: inline-block; width: 16px; font-weight: 600; }
+details.answer[open] > summary::before { content: "\2212"; }
+details.answer[open] > summary { border-bottom: 1px solid var(--rule); background: var(--blue-lt); }
+details.answer .body { padding: 12px 18px 2px; font-size: 16px; }
+details.answer .body ol { padding-left: 22px; margin: 0 0 14px; } details.answer .body li { margin: 0 0 7px; }
+details.answer .body ul { padding-left: 20px; margin: 0 0 14px; }
+details.answer .body table { width: auto; }
+details.answer .body td, details.answer .body th { font-variant-numeric: tabular-nums; }
+.mistake { border-left: 3px solid var(--crimson); background: var(--tint); padding: 10px 16px 1px; margin: 4px 0 16px; font-size: 15.5px; }
+.mistake .mt { font: 600 11px/1.4 var(--sans); text-transform: uppercase; letter-spacing: .1em; color: var(--crimson); margin-bottom: 4px; }
+.slides { margin: 0 0 6px 19px; font: 13px/1.5 var(--sans); color: var(--warmgray); }
+.slides p { margin: 0; } .slides .st { font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: 10.5px; margin-right: 6px; color: var(--silver); }
+.slides a { color: var(--blue); text-decoration: none; border-bottom: 1px dotted var(--blue); }
+.tools { display: flex; gap: 8px; margin: 0 0 26px; }
+.tools button { font: 500 12.5px/1 var(--sans); padding: 7px 12px; border: 1px solid var(--silver); border-radius: 3px;
+                background: var(--silver-lt); color: var(--slate); cursor: pointer; }
+.tools button:hover { border-color: var(--blue); color: var(--blue); }
+.pdf { margin: 0 0 26px; font: 500 13.5px/1.4 var(--sans); }
+.pdf a { display: inline-block; padding: 7px 12px; border: 1px solid var(--blue); border-radius: 3px; background: var(--blue-lt);
+         color: var(--blue); text-decoration: none; }
+.pdf a:hover { background: var(--blue); color: #fff; }
+@media print { .tools, .pdf { display: none; } details.answer, details.hint { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="banner"><div class="in"><div><div class="course">Transducers &amp; Instrumentation</div><div class="dept">Department of Bioengineering &middot; Christian Medical College Vellore</div></div><div class="kind">Examination</div></div></div>
+<div class="crumbs"><div class="in"><div class="trail"><a href="../../index.html">Course home</a><span class="sep">&rsaquo;</span><span class="here">Mid-term make-up 2026 Fall</span></div><div class="nav"></div></div></div>
+<div class="wrap">
+<nav>
+  <div class="t">Questions</div>
+  <ol>
+    <li><a href="#q1">1&ensp;Is this weighing scale good enough?</a></li>
+    <li><a href="#q2">2&ensp;What the instrument does to the number</a></li>
+    <li><a href="#q3">3&ensp;One camera, a marker and a bar</a></li>
+    <li><a href="#q4">4&ensp;A posture monitor and a joint encoder</a></li>
+    <li><a href="#q5">5&ensp;A balance board for sway tests</a></li>
+  </ol>
+</nav>
+<main>
+<header>
+  <h1>Mid-term make-up questions</h1>
+  <p class="sub">2026 Fall · Theory · Take-home · No time limit · 60 marks</p>
+  <div class="meta">Transducers &amp; Instrumentation &middot; Module 1, Measurement Fundamentals, and Module 2, Kinematics and Kinetics. These questions test the skills of the mid-term in new cases.</div>
+</header>
+<p class="pdf"><a href="midterm-makeup.pdf" download>Download the questions as a PDF</a></p>
+<p>Answer all five questions. The marks are shown against each question and each part. This is a take-home paper with no time limit. Show your working: a correct number with no working earns no marks. Give units with every number. Take \(g = 9.81\) m/s\(^2\). All reference frames have orthonormal bases. Where a question asks for a decision, state the decision and give the reason in one or two lines.</p>
+<h2 id="q1"><span class="marks">18 marks</span><span class="n">1</span>Is this weighing scale good enough?</h2>
+<div class="stem">
+<p>A dialysis unit weighs each patient before and after a session. The difference between the two weights is the fluid removed. A technician checks the scale with a reference mass of \(20.00\) kg, known to \(\pm 0.005\) kg. She places it on the scale six times, and the readings are</p>
+<table>
+<thead>
+<tr>
+<th>Trial</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reading (kg)</td>
+<td>20.31</td>
+<td>20.27</td>
+<td>20.33</td>
+<td>20.28</td>
+<td>20.34</td>
+<td>20.27</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="part" id="q1-a"><span class="marks">3 marks</span><span class="lab">(a)</span><p>Find the sample mean, the sample standard deviation and the standard error of the mean.</p>
+</div>
+<div class="part" id="q1-b"><span class="marks">2 marks</span><span class="lab">(b)</span><p>Write the result as it should be reported. Say how you chose the number of significant digits to report.</p>
+</div>
+<div class="part" id="q1-c"><span class="marks">2 marks</span><span class="lab">(c)</span><p>Is the scale precise? Is it accurate? Support each answer with a number. Name the type of error you have found.</p>
+</div>
+<div class="part" id="q1-d"><span class="marks">2 marks</span><span class="lab">(d)</span><p>The technician repeats the check with nothing on the scale, and with a reference mass of \(60.00\) kg. The readings, in kilograms, are</p>
+<table>
+<thead>
+<tr>
+<th>Trial</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No load (0 kg)</td>
+<td>0.00</td>
+<td>0.01</td>
+<td>\(-0.01\)</td>
+<td>0.00</td>
+<td>0.01</td>
+<td>\(-0.01\)</td>
+</tr>
+<tr>
+<td>Second mass (60.00 kg)</td>
+<td>60.88</td>
+<td>60.93</td>
+<td>60.90</td>
+<td>60.86</td>
+<td>60.92</td>
+<td>60.91</td>
+</tr>
+</tbody>
+</table>
+<p>What do the three sets of readings tell her about the systematic error? A colleague says "press the zero button before each patient and the problem is gone". Is the colleague right? Write the correction that must be applied to a reading.</p>
+</div>
+<div class="part" id="q1-e"><span class="marks">3 marks</span><span class="lab">(e)</span><p>A patient reads \(72.60\) kg before the session and \(69.80\) kg after it. Each is a single reading. Take the standard deviation of a single reading as \(0.03\) kg at every load. The scale has not been corrected. Find the fluid removed and its random uncertainty, and report it. The unit's doctor says "the systematic error of this scale does no harm, because we only use differences". Test this claim with numbers, for the fluid removed and for the patient's weight before the session.</p>
+</div>
+<div class="part" id="q1-f"><span class="marks">1 mark</span><span class="lab">(f)</span><p>The unit wants the random uncertainty of the fluid removed to be \(0.02\) kg or less. The same number of readings is averaged at each of the two weighings. How many readings are needed at each weighing?</p>
+</div>
+<div class="part" id="q1-g"><span class="marks">2 marks</span><span class="lab">(g)</span><p>The dialysis machine records the temperature of the dialysate in °C. Name the scale of the body weight in kilograms and of the temperature in °C. A nurse writes "the dialysate was warmed from \(35\) °C to \(37\) °C, a rise of \(5.7\) %". Is the nurse's statement valid?</p>
+</div>
+<div class="part" id="q1-h"><span class="marks">3 marks</span><span class="lab">(h)</span><p>The unit also records the body mass index, \(B = m/h^2\). For one patient the mass is \(m = 64.0 \pm 0.4\) kg and the height is \(h = 1.60 \pm 0.01\) m. The two errors are independent. Find \(B\) and its uncertainty, and report it. The unit can improve one of the two measurements. Which one should it improve, and why?</p>
+</div>
+<h2 id="q2"><span class="marks">6 marks</span><span class="n">2</span>What the instrument does to the number</h2>
+<div class="stem">
+<p>A resistive sensor has a resistance \(r_s\) that changes with the measurand. A constant current \(i_p\) flows through it, and the ideal output is the voltage \(v_s = i_p\,r_s\) across the sensor. A data logger with input resistance \(r_{in}\) is connected across the sensor to read this voltage.</p>
+</div>
+<div class="part" id="q2-a"><span class="marks">2 marks</span><span class="lab">(a)</span><p>Draw the circuit and derive the voltage \(\hat v_s\) that the logger reads, in terms of \(v_s\), \(r_s\) and \(r_{in}\).</p>
+</div>
+<div class="part" id="q2-b"><span class="marks">2 marks</span><span class="lab">(b)</span><p>Over the range of the measurand, \(r_s\) varies from \(10\) kΩ to \(110\) kΩ. The logger has \(r_{in} = 990\) kΩ. Find the error in the reading, as a percentage of \(v_s\), at each end of the range.</p>
+</div>
+<div class="part" id="q2-c"><span class="marks">2 marks</span><span class="lab">(c)</span><p>A colleague measures the error at \(r_s = 10\) kΩ and proposes to multiply every reading by one fixed factor to correct it. What is the remaining error at \(r_s = 110\) kΩ? Explain why one factor cannot work here. Give one change, to the calibration or to the hardware, that does work.</p>
+</div>
+<h2 id="q3"><span class="marks">12 marks</span><span class="n">3</span>One camera, a marker and a bar</h2>
+<div class="stem">
+<p>A 1D pinhole camera, as in the lectures, lives in a plane (Figure 1). Its frame \(C\) has its origin at the pinhole, \(\vb{z}_C\) along the optical axis and \(\vb{x}_C\) along the image line. Positions in \(C\) are written \(\vb{r}^{C} = \begin{bmatrix} x^{C} & z^{C} \end{bmatrix}^{\top}\). The camera has a focal length of \(f = 6\) mm and a sensor of 1920 pixels, each \(5\ \mu\)m wide. Its principal point is at pixel 960. Pixel numbers increase along \(\vb{x}_C\).</p>
+<p>The lab frame \(L\) lies in the same plane, with positions written \(\vb{r}^L = \begin{bmatrix} x^L & z^L \end{bmatrix}^{\top}\). The camera's pinhole is at \(\vb{o}_C^L = \begin{bmatrix} -1.5 & 0.5 \end{bmatrix}^{\top}\) m. In \(L\), the camera's axes are \(\vb{x}_C = \begin{bmatrix} 0.6 & -0.8 \end{bmatrix}^{\top}\) and \(\vb{z}_C = \begin{bmatrix} 0.8 & 0.6 \end{bmatrix}^{\top}\).</p>
+</div>
+<figure class="fig"><img src="makeup-camera.svg" alt="The lab frame, one 1D pinhole camera, the marker P and the bar to the marker Q" style="max-width:560px">
+<figcaption><b>Figure 1.</b> The lab frame \(L\), the camera (red) and the marker \(P\). Thick side: image line. Black dot on the image line: image of \(P\). The camera triangle is enlarged. Grid spacing 0.5 m. The marker \(Q\) and the bar are used from part (c) onwards.</figcaption></figure>
+<div class="part" id="q3-a"><span class="marks">3 marks</span><span class="lab">(a)</span><p>A marker \(P\) on a patient's wrist is at \(\vb{r}_P^{L} = \begin{bmatrix} 0.60 & 1.70 \end{bmatrix}^{\top}\) m. Write \(\vb{R}_C^L\). Find \(\vb{R}_L^C\) and \(\vb{o}_L^C\), and use them to find \(\vb{r}_P^C\).</p>
+</div>
+<div class="part" id="q3-b"><span class="marks">2 marks</span><span class="lab">(b)</span><p>At which pixel does the image of \(P\) fall?</p>
+</div>
+<div class="part" id="q3-c"><span class="marks">3 marks</span><span class="lab">(c)</span><p>Suppose now that the position of \(P\) is not known. A second marker \(Q\) is fixed to the forearm on a rigid bar, \(d = 0.20\) m from \(P\). The bar is parallel to the image line. The images of \(P\) and \(Q\) are \(s = 100\) pixels apart. Find the depth \(z^C\) of the bar. The separation \(s\) is read to \(\pm 0.5\) pixel. Find the uncertainty of the depth. Compare it with the sideways distance that one pixel covers at this depth.</p>
+</div>
+<div class="part" id="q3-d"><span class="marks">2 marks</span><span class="lab">(d)</span><p>The patient moves to twice this depth. What are the uncertainty of the depth and the sideways size of one pixel now? How long must the bar be to bring the uncertainty of the depth back to its value in (c)? Is that practical? What would you add to the set-up instead?</p>
+</div>
+<div class="part" id="q3-e"><span class="marks">2 marks</span><span class="lab">(e)</span><p>A second camera is added and the two are calibrated. The two cameras are not triggered together: the second camera takes each frame \(5\) ms after the first. Estimate the error this causes in the position of the wrist when it moves at \(2\) m/s. At the start of each session the lab measures a reference marker fixed at a known point. Does this check catch the error? Give one change that removes the error.</p>
+</div>
+<h2 id="q4"><span class="marks">12 marks</span><span class="n">4</span>A posture monitor and a joint encoder</h2>
+<div class="stem">
+<p>An IMU is strapped to the back of a patient's trunk. Its \(\vb{z}_S\) axis points along the trunk, towards the head, and its \(\vb{y}_S\) axis points out of the back. The \(\vb{x}_S\) axis is horizontal and points to the patient's left. When the patient sits upright and still, the accelerometer reads \(\begin{bmatrix} 0 & 0 & 9.81 \end{bmatrix}^{\top}\) m/s\(^2\). A forward lean of the trunk makes the \(\vb{y}_S\) reading positive.</p>
+</div>
+<div class="part" id="q4-a"><span class="marks">2 marks</span><span class="lab">(a)</span><p>The monitor must sound an alarm when the forward lean passes \(30^\circ\). What does the accelerometer read when the patient holds a \(30^\circ\) lean and stays still? When the patient stands up from the chair, the alarm sounds although the lean is only \(10^\circ\). Explain why. What test should the software apply to a reading before it computes the lean from it?</p>
+</div>
+<div class="part" id="q4-b"><span class="marks">2 marks</span><span class="lab">(b)</span><p>Before use, the IMU is placed still on a table with \(\vb{y}_S\) pointing up, and its \(\vb{y}_S\) axis reads \(+10.31\) m/s\(^2\). It is turned over so that \(\vb{y}_S\) points down, and the axis reads \(-9.31\) m/s\(^2\). Find the bias of this axis. With the patient upright and still, what lean does the uncorrected sensor report? Is this error random or systematic?</p>
+</div>
+<div class="part" id="q4-c"><span class="marks">3 marks</span><span class="lab">(c)</span><p>The gyroscope axis that senses the lean is recorded for \(10\) s with the patient still, and its mean reading is \(0.35^\circ\)/s. What is this number, and what should be done with it? The lean is found by integrating the gyroscope alone, and its error must stay below \(2^\circ\). How long can a test last if nothing is done? How long if the correction leaves \(0.02^\circ\)/s?</p>
+<p>The monitor in fact uses the complementary filter</p>
+<p>\[\hat\theta_k = \alpha\left(\hat\theta_{k-1} + \omega_k\,\Delta t\right) + (1 - \alpha)\,\theta_k^{acc},\]</p>
+<p>with \(\alpha = 0.98\) and \(\Delta t = 0.01\) s. At one step \(\hat\theta_{k-1} = 20.0^\circ\), \(\omega_k = 10^\circ\)/s and \(\theta_k^{acc} = 25.0^\circ\). Find \(\hat\theta_k\). Say what each of the two sensors contributes to the estimate.</p>
+</div>
+<div class="part" id="q4-d"><span class="marks">2 marks</span><span class="lab">(d)</span><p>An exoskeleton needs the angle of its elbow joint with a step of \(0.1^\circ\) or less over a full turn. How many slots does the code wheel of an optical quadrature encoder with an x4 decoder need? How many tracks does an absolute encoder need, and what is its step?</p>
+</div>
+<div class="part" id="q4-e"><span class="marks">3 marks</span><span class="lab">(e)</span><p>The power to the exoskeleton fails for one second during a session, and the patient's elbow moves in that second. What does each of the two encoders of (d) report when the power returns? What must the therapist do before the session continues with the quadrature encoder? The absolute encoder uses a Gray code and not plain binary. Why?</p>
+</div>
+<h2 id="q5"><span class="marks">12 marks</span><span class="n">5</span>A balance board for sway tests</h2>
+<div class="stem">
+<p>A rigid board rests on two load cells that are \(L = 0.50\) m apart (Figure 2). Each cell has four strain gauges in a full bridge. Each is rated for \(500\) N and has a rated output of \(2\) mV/V. A battery excites both bridges with \(V_{ex} = 3\) V. The cells read the forces \(F_1\) and \(F_2\). The total force and the position of the centre of pressure, measured from the middle of the board, are</p>
+<p>\[F = F_1 + F_2, \qquad d = \frac{L}{2}\cdot\frac{F_2 - F_1}{F_1 + F_2}.\]</p>
+</div>
+<figure class="fig"><img src="makeup-board.svg" alt="A board resting on two load cells, with the load of the person between them" style="max-width:420px">
+<figcaption><b>Figure 2.</b> The balance board, seen from the front. Not to scale.</figcaption></figure>
+<div class="part" id="q5-a"><span class="marks">2 marks</span><span class="lab">(a)</span><p>What is the sensitivity of one cell in \(\mu\)V/N? A child stands on the board and the cells carry \(F_1 = 120\) N and \(F_2 = 180\) N. Find the output of each bridge, the total force and the centre of pressure.</p>
+</div>
+<div class="part" id="q5-b"><span class="marks">3 marks</span><span class="lab">(b)</span><p>Each bridge goes to a 24-bit converter with a programmable amplifier. The converter uses \(V_{ex}\) as its reference, and its input accepts \(\pm V_{REF}/\text{Gain}\). The data sheet gives the noise referred to the input:</p>
+<table>
+<thead>
+<tr>
+<th>Gain</th>
+<th>1</th>
+<th>32</th>
+<th>128</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Noise referred to the input (nV)</td>
+<td>180</td>
+<td>12</td>
+<td>11</td>
+</tr>
+</tbody>
+</table>
+<p>Find the noise in newtons at each gain. Does the largest output of a cell fit the input range at each gain? Which gain do you choose, and why?</p>
+</div>
+<div class="part" id="q5-c"><span class="marks">2 marks</span><span class="lab">(c)</span><p>The converter can run at three data rates. At the gain you chose, the data sheet gives</p>
+<table>
+<thead>
+<tr>
+<th>Data rate (samples/s)</th>
+<th>10</th>
+<th>100</th>
+<th>1200</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Noise (N)</td>
+<td>0.001</td>
+<td>0.003</td>
+<td>0.012</td>
+</tr>
+<tr>
+<td>Bandwidth (Hz)</td>
+<td>2.3</td>
+<td>23</td>
+<td>273</td>
+</tr>
+<tr>
+<td>Time to settle (ms)</td>
+<td>500</td>
+<td>50</td>
+<td>4.6</td>
+</tr>
+</tbody>
+</table>
+<p>Postural sway has content up to about \(10\) Hz. Which rate do you choose for the sway test? Say what is wrong with each of the other two.</p>
+</div>
+<div class="part" id="q5-d"><span class="marks">3 marks</span><span class="lab">(d)</span><p>During a session the battery sags from \(3.0\) V to \(2.7\) V. Do the readings of \(F\) and \(d\) change? Explain. A cheaper design uses a separate, fixed \(3.0\) V reference for the converter. What does it report for \(F\) and for \(d\) when the child of (a) stands on it with the battery at \(2.7\) V?</p>
+</div>
+<div class="part" id="q5-e"><span class="marks">2 marks</span><span class="lab">(e)</span><p>After warm-up drift, each cell's force is uncertain by \(\Delta F = 1\) N. For a person standing at the middle of the board, this gives an uncertainty in the centre of pressure of</p>
+<p>\[\Delta d = \frac{L\,\Delta F}{\sqrt{2}\,F}.\]</p>
+<p>Find \(\Delta d\) for an adult of \(800\) N and for a seated infant of \(100\) N. The sway to be measured is about \(\pm 5\) mm in both. For whom is the board good enough? Give one change to the board that would make it good enough for the other.</p>
+</div>
+
+</main>
+</div>
+<div class="foot"><div class="in">&copy; 2026 Sivakumar Balasubramanian &middot; Transducers &amp; Instrumentation, Department of Bioengineering &middot; Christian Medical College Vellore.<br>Released under the <a href="https://github.com/siva82kb/tni-course/blob/main/LICENSE">MIT License</a>, like the rest of the course materials: you may use, copy and adapt these notes, figures and code freely, keeping the copyright notice.</div></div>
+<script>
+(function () {
+  var all = function () { return document.querySelectorAll('details.answer'); };
+  var set = function (v) { all().forEach(function (d) { d.open = v; }); };
+  var on = function (id, v) { var b = document.getElementById(id); if (b) b.addEventListener('click', function () { set(v); }); };
+  on('open-all', true); on('close-all', false);           // a questions-only page has no buttons
+  window.addEventListener('beforeprint', function () {                  // a printout shows every hint and answer
+    set(true); document.querySelectorAll('details.hint').forEach(function (d) { d.open = true; });
+  });
+})();
+</script>
+</body>
+</html>
