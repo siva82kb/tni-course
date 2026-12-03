@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A sensor between soft tissue and a hard surface</title>
+<!--
+  What this shows
+    Soft tissue rests on a hard surface. A load with a Gaussian shape presses on the top
+    of the tissue, or a uniform load of the same 50 kPa over the whole top (a switch). A
+    rigid sensor of adjustable thickness, width and position lies on the surface.
+    Under the uniform load the true contact pressure is 50 kPa everywhere, so there is no
+    averaging error and the reading shows only how the sensor changes the field. The plot shows the contact pressure along the bottom of the tissue, without
+    the sensor (grey dashed) and with it (rose). The sensor reads the mean contact
+    pressure over its own width. The readout, below the plot, compares that with the mean
+    pressure over the same width when no sensor is there. The legend sits in the right
+    margin.
+    Sliders: position of the sensor's centre (-40 to 40 mm), width (2 to 60 mm),
+    thickness (0 to 1 mm) and the tissue's Young's modulus (250 to 2500 kPa, log scale).
+    The mesh is fine only within ±45 mm, and a warning shows when the sensor reaches past.
+    A version with 1 to 50 sensors and a gap slider is parked in
+    _parked/contact-sensor-multi/ (2026-12-02).
+
+  Where the numbers come from
+    fem/contact_sensor.py, a plane-strain finite element model of a linear elastic layer
+    (thickness 20 mm, E = 500 kPa, Poisson's ratio 0.45) on a rigid, frictionless surface.
+    The full width, ±120 mm, is meshed. That script condenses the model onto the bottom
+    face and writes contact-sensor-data.js: the node positions x, the length each node
+    stands for (trib), the condensed stiffness S (float32) and the contact force r0 under
+    the load with a flat bottom, one r0 per load shape. This page solves the one-way contact problem live:
+        in contact:  u = b,  R >= 0        lifted off:  R = 0,  u >= b
+    with R = S u + r0. It is the same active-set iteration as solve_contact() in the
+    script, which is checked there against a finer mesh and against double precision.
+    Stiffness: E times k multiplies S by k and leaves r0 unchanged, so the page solves the
+    base model with the sensor k times thicker and divides the displacement by k. This is
+    exact. So the pressure without a sensor does not depend on E, and stiffness and sensor
+    thickness act only through their product.
+    E was 50 kPa until 2026-12-02. With the 50 kPa load that gave 77 % compression, far
+    outside the small strains a linear model assumes. At 500 kPa it is about 8 %.
+
+  What is drawn to scale
+    The cross-section is to scale, including the sensor's thickness and the small gap
+    where the tissue lifts off beside the sensor. The light grid is drawn deformed:
+    every 8th vertical mesh line (2 mm apart) within ±44 mm, the coarse lines beyond, and
+    horizontal lines at evenly spaced heights 0, 2, ... 20 mm. The mesh's own horizontal
+    lines are graded, finer near the bottom, so drawing them made the bottom look more
+    compressed than the top. The even lines fall between mesh rows; their displacement is
+    interpolated between the two bracketing rows, which is exact for these elements. The
+    full mesh is too fine to draw. contact-sensor-grid.js holds, for those nodes, d0 (displacement with the
+    bottom held flat, one per load shape) and phi, so that u = (d0 + phi u_bottom) / k. The tissue's outline
+    follows the same displacements. Contact is solved in the undeformed shape (small
+    strain), so the bottom can look shifted sideways from the sensor edge by a fraction of
+    a millimetre. Under the uniform load the layer also spreads sideways along the
+    frictionless floor, about 4 mm at ±60 mm. The load arrows end on the deformed top. They show the shape of the
+    load, not its size.
+
+  Limits
+    The tissue values are round numbers with no source. Real tissue is not linear
+    elastic. The sensor is a rigid strip that runs into the page.
+-->
+<style>
+  :root { --charcoal:#2D3748; --warmgray:#718096; --forest:#2B6CB0; --crimson:#A51C30; --amber:#D69E2E; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:#fff; color:var(--charcoal);
+               font-family:"Linux Libertine O", Libertine, Palatino, Georgia, serif; overflow:hidden; }
+  #stage { position:relative; width:100%; height:100%; }
+  canvas { display:block; width:100%; height:100%; }
+  /* two rows of controls on a grid, so labels, sliders and values line up in columns */
+  #panel { position:absolute; top:4px; left:8px; display:grid; grid-template-columns:repeat(3, auto);
+           column-gap:36px; row-gap:6px; justify-content:start; align-items:center;
+           font-family:system-ui, -apple-system, sans-serif; font-size:13px; }
+  #panel label { white-space:nowrap; display:flex; align-items:center; }
+  #panel .k { font-family:"Linux Libertine O", Georgia, serif; font-size:15px; display:inline-block; width:4.4em; }
+  #panel .val { display:inline-block; width:4.6em; text-align:right; font-variant-numeric:tabular-nums; }
+  #panel .seg { display:inline-flex; }
+  #panel .seg button { font:13px system-ui, -apple-system, sans-serif; height:22px; padding:0 10px; margin-left:-1px;
+           border:1px solid #CBD5E0; background:#fff; color:var(--charcoal); cursor:pointer; }
+  #panel .seg button:first-child { margin-left:0; border-radius:4px 0 0 4px; }
+  #panel .seg button:last-child { border-radius:0 4px 4px 0; }
+  #panel .seg button.on { background:var(--charcoal); border-color:var(--charcoal); color:#fff; }
+  #panel input[type=range] { -webkit-appearance:none; appearance:none; width:170px; height:16px; margin:0 4px;
+           vertical-align:middle; background:transparent; cursor:pointer; }
+  #panel input[type=range]::-webkit-slider-runnable-track { height:3px; border-radius:2px; background:#CBD5E0; }
+  #panel input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:16px; height:16px;
+           margin-top:-6.5px; border-radius:50%; border:none; background:var(--charcoal); }
+  #panel input[type=range]::-moz-range-track { height:3px; border-radius:2px; background:#CBD5E0; }
+  #panel input[type=range]::-moz-range-thumb { width:16px; height:16px; border:none; border-radius:50%; background:var(--charcoal); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="panel">
+    <label><span class="k">Position</span>
+      <input type="range" id="sc" min="-40" max="40" step="0.5" value="0">
+      <span class="val" id="vc"></span></label>
+    <label><span class="k">Width</span>
+      <input type="range" id="sw" min="2" max="60" step="1" value="10">
+      <span class="val" id="vw"></span></label>
+    <div style="display:flex; align-items:center;"><span class="k">Load</span>
+      <span class="seg" id="sl"><button data-load="gauss" class="on">Gaussian</button><button data-load="uniform">Uniform</button></span></div>
+    <label><span class="k">Thickness</span>
+      <input type="range" id="st" min="0" max="1" step="0.02" value="0.2">
+      <span class="val" id="vt"></span></label>
+    <label><span class="k">Stiffness</span>
+      <input type="range" id="se" min="2.398" max="3.398" step="0.005" value="2.699">
+      <span class="val" id="ve"></span></label>
+  </div>
+</div>
+
+<script src="contact-sensor-data.js"></script>
+<script src="contact-sensor-grid.js"></script>
+<script>
+"use strict";
+function bytes(b64) {
+  const str = atob(b64), a = new Uint8Array(str.length);
+  for (let i = 0; i < str.length; i++) a[i] = str.charCodeAt(i);
+  return a.buffer;
+}
+const C = CONTACT, n = C.n, X = C.x, TRIB = C.trib;
+let LOAD = "gauss";                    // "gauss" or "uniform"
+const S = new Float32Array(bytes(C.S));                 // n by n, row-major
+
+// Drawn mesh: for each grid node and each component, u = (d0 + phi . u_bottom) / k.
+// Rows are node-major (row j, column i), then u^1 (sideways), u^2 (up).
+// phi is stored as int16 with one scale per row.
+const G = GRID, GNX = G.x.length, GNY = G.y.length;
+const GD0S = { gauss: new Float32Array(bytes(G.d0.gauss)), uniform: new Float32Array(bytes(G.d0.uniform)) };
+const GSC = new Float32Array(bytes(G.scale)), GPHI = new Int16Array(bytes(G.phi));
+const gi = (i, j) => 2 * (j * GNX + i);
+function gridDisp(uS, k) {
+  const m = 2 * GNX * GNY, out = new Float64Array(m), GD0 = GD0S[LOAD];
+  for (let r = 0; r < m; r++) {
+    let sum = 0; const o = r * G.nb;
+    for (let j = 0; j < G.nb; j++) sum += GPHI[o + j] * uS[j];
+    out[r] = (GD0[r] + GSC[r] * sum) / k;
+  }
+  return out;
+}
+function interp(xq, xs, ys) {        // linear, clamped at the ends; xs ascending
+  if (xq <= xs[0]) return ys[0];
+  for (let i = 1; i < xs.length; i++) if (xq <= xs[i]) { const f = (xq - xs[i - 1]) / (xs[i] - xs[i - 1]); return ys[i - 1] + f * (ys[i] - ys[i - 1]); }
+  return ys[ys.length - 1];
+}
+const XMAX = 60;                       // half-width shown, mm
+const COL = { charcoal:"#2D3748", gray:"#718096", silver:"#CBD5E0", forest:"#2B6CB0",
+              crimson:"#A51C30", rose:"#E08A96", amber:"#D69E2E", tissue:"#F2C9B8", floor:"#E2E8F0" };
+
+// Solve a small dense system A y = rhs in place (Gaussian elimination, partial pivoting).
+function solveDense(A, rhs) {
+  const m = rhs.length;
+  for (let c = 0; c < m; c++) {
+    let p = c;
+    for (let r = c + 1; r < m; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    if (p !== c) { const tr = A[p]; A[p] = A[c]; A[c] = tr; const tv = rhs[p]; rhs[p] = rhs[c]; rhs[c] = tv; }
+    const d = A[c][c];
+    for (let r = c + 1; r < m; r++) {
+      const f = A[r][c] / d;
+      if (f === 0) continue;
+      for (let k = c; k < m; k++) A[r][k] -= f * A[c][k];
+      rhs[r] -= f * rhs[c];
+    }
+  }
+  for (let r = m - 1; r >= 0; r--) {
+    let s = rhs[r];
+    for (let k = r + 1; k < m; k++) s -= A[r][k] * rhs[k];
+    rhs[r] = s / A[r][r];
+  }
+  return rhs;
+}
+
+// Height of the support under each bottom node: t on the sensor, 0 on the hard surface.
+function heights(c, t, w) {
+  const b = new Float64Array(n);
+  for (let i = 0; i < n; i++) if (Math.abs(X[i] - c) <= w / 2 + 1e-9) b[i] = t;
+  return b;
+}
+
+// One-way contact over supports of height b. Returns the contact force R,
+// the bottom displacement u and the contact flags. R0 is the load's contact force with a flat bottom.
+function solveContact(b, R0) {
+  let act = new Uint8Array(n).fill(1), u = new Float64Array(n), R = new Float64Array(n);
+  for (let it = 0; it < 100; it++) {
+    const ina = [], on = [];
+    for (let i = 0; i < n; i++) (act[i] ? on : ina).push(i);
+    u.set(b);
+    if (ina.length) {
+      const A = ina.map(i => ina.map(j => S[i * n + j]));
+      const rhs = ina.map(i => { let s = -R0[i]; for (const j of on) if (b[j] !== 0) s -= S[i * n + j] * b[j]; return s; });
+      const y = solveDense(A, rhs);
+      ina.forEach((i, k) => { u[i] = y[k]; });
+    }
+    for (let i = 0; i < n; i++) { let s = R0[i]; const o = i * n; for (let j = 0; j < n; j++) s += S[o + j] * u[j]; R[i] = s; }
+    for (const i of ina) R[i] = 0;
+    let changed = false;
+    for (let i = 0; i < n; i++) {
+      if (act[i] && R[i] < 0) { act[i] = 0; changed = true; }
+      else if (!act[i] && u[i] < b[i] - 1e-12) { act[i] = 1; changed = true; }
+    }
+    if (!changed) break;
+  }
+  return { R: Float64Array.from(R), u: Float64Array.from(u), act };
+}
+
+// Mean contact pressure over the sensor centred at c: the force on the nodes it supports
+// over the length those nodes stand for, which is w plus one node spacing (each edge node
+// reaches half a spacing past the edge).
+function meanOver(R, c, w) {
+  let s = 0, len = 0;
+  for (let i = 0; i < n; i++) if (Math.abs(X[i] - c) <= w / 2 + 1e-9) { s += R[i]; len += TRIB[i]; }
+  return len > 0 ? s / len : 0;
+}
+
+const BASE = { gauss: solveContact(new Float64Array(n), C.r0.gauss),        // no sensor
+               uniform: solveContact(new Float64Array(n), C.r0.uniform) };
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+const sc = document.getElementById("sc"), sw = document.getElementById("sw"), st = document.getElementById("st"), se = document.getElementById("se");
+const vc = document.getElementById("vc"), vw = document.getElementById("vw"), vt = document.getElementById("vt"), ve = document.getElementById("ve");
+
+
+function draw() {
+  const c = +sc.value, w = +sw.value, t = +st.value;
+  vc.textContent = (c > 0 ? "+" : "") + c.toFixed(1) + " mm";
+  vw.textContent = w.toFixed(0) + " mm";
+  vt.textContent = t.toFixed(2) + " mm";
+  const reach = Math.abs(c) + w / 2;                               // outer edge of the sensor, mm
+  // Stiffness: E times k scales S by k and leaves r0 alone, so the contact forces are those
+  // of the base model with the support raised k times; the real displacement is u / k.
+  const E = +(10 ** +se.value).toPrecision(2), k = E / C.E;     // two significant figures
+  ve.textContent = E + " kPa";
+  const base = BASE[LOAD];
+  const sol = solveContact(heights(c, t * k, w), C.r0[LOAD]);
+  const gd = gridDisp(sol.u, k);                  // drawn mesh, from the scaled bottom solution
+  for (let i = 0; i < n; i++) sol.u[i] /= k;
+  const without = meanOver(base.R, c, w), reads = meanOver(sol.R, c, w);
+
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, Hh = cv.clientHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, Hh);
+  const F = px => px + 'px "Linux Libertine O", Libertine, Palatino, Georgia, serif';
+
+  const ml = 62, mr = 170, pw = W - ml - mr, s = pw / (2 * XMAX);      // px per mm
+  const xp = x => ml + (x + XMAX) * s;
+  const clipPlot = () => { ctx.save(); ctx.beginPath(); ctx.rect(ml, 0, pw, Hh); ctx.clip(); };
+
+  // ---------- cross-section, to scale ----------
+  const yTop = 108, yFloor = yTop + C.H * s;
+  // deformed mesh nodes: position in mm (x sideways, y up from the floor)
+  const JT = GNY - 1;
+  const gx = (i, j) => G.x[i] + gd[gi(i, j)], gy = (i, j) => G.y[j] + gd[gi(i, j) + 1];
+  const P = (i, j) => [xp(gx(i, j)), yFloor - gy(i, j) * s];
+  const topX = [], topY = [], botUx = [];
+  for (let i = 0; i < GNX; i++) { topX.push(gx(i, JT)); topY.push(gy(i, JT)); botUx.push(gd[gi(i, 0)]); }
+  const surf = x => interp(x, topX, topY);                       // height of the deformed top, mm
+
+  // load arrows, in the load's shape, ending on the deformed top
+  // arrow length in px; the uniform arrows are shorter so the label fits above them
+  const shape = x => LOAD === "gauss" ? 44 * Math.exp(-0.5 * (x / C.sig) ** 2) : 26;
+  ctx.strokeStyle = COL.crimson; ctx.fillStyle = COL.crimson; ctx.lineWidth = 1.3;
+  for (let x = -54; x <= 54; x += 6) {
+    const len = shape(x);
+    if (len < 2.5) continue;
+    const px = xp(x), py = yFloor - surf(x) * s;
+    ctx.beginPath(); ctx.moveTo(px, py - 3 - len); ctx.lineTo(px, py - 3); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px, py - 1); ctx.lineTo(px - 3.2, py - 8); ctx.lineTo(px + 3.2, py - 8); ctx.closePath(); ctx.fill();
+  }
+  ctx.beginPath();
+  for (let x = -60; x <= 60; x += 1) { const y = yFloor - surf(x) * s - 3 - shape(x); x === -60 ? ctx.moveTo(xp(x), y) : ctx.lineTo(xp(x), y); }
+  ctx.stroke();
+  ctx.font = F(15); ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.fillText("Load on the tissue", xp(-58), LOAD === "gauss" ? yTop - 30 : yTop - 44);
+
+  // hard surface
+  ctx.fillStyle = COL.floor; ctx.fillRect(ml, yFloor, pw, 13);
+  // tissue: outline follows the computed displacement, top from the mesh, bottom from the contact solution
+  const bot = [];
+  for (let i = 0; i < n; i++) if (Math.abs(X[i]) <= XMAX + 2) bot.push([X[i] + interp(X[i], G.x, botUx), sol.u[i]]);
+  const topPath = () => { for (let i = 0; i < GNX; i++) { const [a, b] = P(i, JT); i === 0 ? ctx.moveTo(a, b) : ctx.lineTo(a, b); } };
+  clipPlot();
+  ctx.beginPath(); topPath();
+  for (let q = bot.length - 1; q >= 0; q--) ctx.lineTo(xp(bot[q][0]), yFloor - bot[q][1] * s);
+  ctx.closePath();
+  ctx.fillStyle = COL.tissue; ctx.fill();
+  // the mesh, light
+  ctx.strokeStyle = "rgba(45,55,72,0.22)"; ctx.lineWidth = 0.6;
+  for (let j = 1; j < JT; j++) {                 // horizontal mesh lines (top and bottom are the outline)
+    ctx.beginPath();
+    for (let i = 0; i < GNX; i++) { const [a, b] = P(i, j); i === 0 ? ctx.moveTo(a, b) : ctx.lineTo(a, b); }
+    ctx.stroke();
+  }
+  for (let i = 0; i < GNX; i++) {                // vertical mesh lines
+    ctx.beginPath(); ctx.moveTo(...P(i, 0));
+    for (let j = 1; j <= JT; j++) ctx.lineTo(...P(i, j));
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "rgba(45,55,72,0.7)"; ctx.lineWidth = 1;
+  ctx.beginPath(); topPath(); ctx.stroke();
+  ctx.beginPath();
+  for (let q = 0; q < bot.length; q++) { const a = xp(bot[q][0]), b = yFloor - bot[q][1] * s; q === 0 ? ctx.moveTo(a, b) : ctx.lineTo(a, b); }
+  ctx.stroke();
+  // sensor
+  if (t > 0) {
+    ctx.fillStyle = COL.amber; ctx.strokeStyle = "#975A16"; ctx.lineWidth = 0.8;
+    ctx.fillRect(xp(c - w / 2), yFloor - t * s, w * s, t * s);
+    ctx.strokeRect(xp(c - w / 2), yFloor - t * s, w * s, t * s);
+  }
+  ctx.restore();
+  ctx.strokeStyle = COL.gray; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ml, yFloor); ctx.lineTo(ml + pw, yFloor); ctx.stroke();
+  ctx.fillStyle = COL.charcoal; ctx.font = F(15); ctx.textAlign = "center";
+  ctx.fillText("Soft tissue, 20 mm thick", xp(-36), (yTop + yFloor) / 2);
+  ctx.font = F(13); ctx.fillStyle = COL.gray;
+  ctx.fillText("Young's modulus " + ve.textContent, xp(-36), (yTop + yFloor) / 2 + 20);
+  ctx.textAlign = "left"; ctx.font = F(13); ctx.fillStyle = COL.gray;
+  ctx.fillText("Hard surface", ml + 6, yFloor + 7);
+  if (t > 0 && c + w / 2 <= XMAX) {             // label the sensor from its right edge
+    ctx.fillStyle = COL.charcoal; ctx.font = F(14);
+    const ex = xp(c + w / 2), lx = Math.min(ex + 26, ml + pw - 60), ly = yFloor - Math.max(t * s, 2) - 20;
+    ctx.strokeStyle = "#975A16"; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(ex - 2, yFloor - t * s / 2); ctx.lineTo(lx - 3, ly); ctx.stroke();
+    ctx.fillText("Sensor", lx, ly);
+  }
+  ctx.fillStyle = COL.gray; ctx.font = F(12); ctx.textAlign = "right";
+  ctx.fillText("Drawn to scale", ml + pw - 4, yTop + 22);
+  ctx.fillStyle = COL.crimson; ctx.font = F(13);
+  let wy = yTop + 40;
+  if (reach > XMAX) { ctx.fillText("The sensor runs past the drawn range of ±" + XMAX + " mm", ml + pw - 4, wy); wy += 18; }
+  if (reach > C.xfine) ctx.fillText("The sensor reaches past ±" + C.xfine + " mm, where the mesh is coarse", ml + pw - 4, wy);
+
+  // ---------- contact pressure ----------
+  const y0 = Hh - 82, y1 = yFloor + 40, ph = y0 - y1;          // the readout sits below the axis
+  const p = i => sol.R[i] / TRIB[i], pb = i => base.R[i] / TRIB[i];
+  // Fixed axis, 0 to 200 kPa. It does not follow the edge spikes, whose height depends on the
+  // mesh. Anything above 200 kPa is cut off at the top, and a note says so.
+  const top = 200, yp = v => y0 - Math.min(v, top) / top * ph;
+  let clipped = reads > top;
+  for (let i = 0; i < n; i++) if (Math.abs(X[i]) <= XMAX && t > 0 && p(i) > top) clipped = true;
+  const nt = top % 4 === 0 ? 4 : top % 3 === 0 ? 3 : 5;        // ticks on round numbers
+  // sensor span
+  if (t > 0) {
+    clipPlot(); ctx.fillStyle = "rgba(214,158,46,0.16)";
+    ctx.fillRect(xp(c - w / 2), y1, w * s, ph);
+    ctx.restore();
+  }
+  // axes
+  ctx.strokeStyle = COL.gray; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(ml, y1 - 6); ctx.lineTo(ml, y0); ctx.lineTo(ml + pw, y0); ctx.stroke();
+  ctx.fillStyle = COL.charcoal; ctx.font = F(13); ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  for (let q = 0; q <= nt; q++) { const v = top * q / nt; ctx.fillText(v.toFixed(0), ml - 6, yp(v));
+    ctx.strokeStyle = "#EDF2F7"; ctx.beginPath(); ctx.moveTo(ml, yp(v)); ctx.lineTo(ml + pw, yp(v)); if (q) ctx.stroke(); }
+  ctx.textAlign = "center"; ctx.textBaseline = "top";
+  for (let x = -60; x <= 60; x += 20) { ctx.fillText(x.toFixed(0), xp(x), y0 + 5);
+    ctx.strokeStyle = COL.gray; ctx.beginPath(); ctx.moveTo(xp(x), y0); ctx.lineTo(xp(x), y0 + 3); ctx.stroke(); }
+  ctx.font = F(14); ctx.fillText("Position (mm)", ml + pw / 2, y0 + 19);
+  ctx.save(); ctx.translate(15, (y0 + y1) / 2); ctx.rotate(-Math.PI / 2); ctx.textBaseline = "middle";
+  ctx.fillText("Contact pressure (kPa)", 0, 0); ctx.restore();
+
+  function curve(f, colour, lw, dash) {
+    ctx.strokeStyle = colour; ctx.lineWidth = lw; ctx.setLineDash(dash); ctx.beginPath();
+    let first = true;
+    for (let i = 0; i < n; i++) if (Math.abs(X[i]) <= XMAX) { const a = xp(X[i]), b = yp(f(i)); first ? ctx.moveTo(a, b) : ctx.lineTo(a, b); first = false; }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  curve(pb, COL.gray, 1.6, [6, 4]);
+  if (t > 0) curve(p, COL.rose, 1.1, []);
+  // the two means over the sensor's width
+  clipPlot(); ctx.lineWidth = 2.4;
+  const seg = (v, colour) => { ctx.strokeStyle = colour; ctx.beginPath(); ctx.moveTo(xp(c - w / 2), yp(v)); ctx.lineTo(xp(c + w / 2), yp(v)); ctx.stroke(); };
+  seg(without, COL.gray);
+  if (t > 0) seg(reads, COL.forest);
+  ctx.restore();
+
+  // readout, below the plot
+  // error is undefined where there is next to no load (under 1 kPa without the sensor)
+  const err = without < 1 ? NaN : 100 * (reads - without) / without;
+  const signed = v => isNaN(v) ? "–" : (v >= 0 ? "+" : "") + v.toFixed(1) + " %";
+  ctx.textAlign = "left"; ctx.textBaseline = "top";
+  let rx = ml; const ry = y0 + 42;
+  const put = (txt, colour, font, gap = 0) => { ctx.font = font; ctx.fillStyle = colour; ctx.fillText(txt, rx, ry); rx += ctx.measureText(txt).width + gap; };
+  put("Mean without the sensor: ", COL.gray, F(15)); put(without.toFixed(1) + " kPa", COL.gray, F(15), 36);
+  put("The sensor reads: ", COL.forest, F(15)); put(reads.toFixed(1) + " kPa", COL.forest, "bold " + F(15), 36);
+  put("Error: ", COL.charcoal, F(15)); put(signed(err), Math.abs(err) >= 5 ? COL.crimson : COL.charcoal, "bold " + F(15));
+
+  // legend, in the right margin outside the plot
+  ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.font = F(13); ctx.fillStyle = COL.charcoal;
+  const lx = ml + pw + 14; let ly = y1 + 4;
+  const key = (label, colour, lw, dash) => {
+    ctx.strokeStyle = colour; ctx.lineWidth = lw; ctx.setLineDash(dash);
+    ctx.beginPath(); ctx.moveTo(lx, ly + 7); ctx.lineTo(lx + 24, ly + 7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillText(label, lx + 30, ly); ly += 19;
+  };
+  key("Without the sensor", COL.gray, 1.6, [6, 4]);
+  key("With the sensor", COL.rose, 1.1, []);
+  ly += 6;
+  key("Mean without", COL.gray, 2.4, []);
+  key("Sensor reading", COL.forest, 2.4, []);
+  if (clipped) {
+    ctx.font = F(12); ctx.fillStyle = COL.gray;
+    ctx.fillText("Values above " + top + " kPa", lx, ly + 8);
+    ctx.fillText("are cut off", lx, ly + 23);
+  }
+}
+
+for (const el of [sc, sw, st, se]) el.addEventListener("input", draw);
+const sl = document.getElementById("sl");
+sl.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  LOAD = b.dataset.load;
+  for (const o of sl.children) o.classList.toggle("on", o === b);
+  draw();
+});
+window.addEventListener("resize", draw);
+draw();
+</script>
+</body>
+</html>

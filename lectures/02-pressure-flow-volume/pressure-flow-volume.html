@@ -468,9 +468,6 @@ Sivakumar Balasubramanian
 <p>When we know the load, one measurement gives the others. When the load is what the clinician wants, we must measure two quantities independently.</p>
 </div>
 </div>
-<div class="fragment">
-<p><span class="red">A method that assumes the load cannot report on it.</span></p>
-</div>
 </section></section>
 <section>
 <section id="from-force-to-pressure" class="title-slide slide level1 center">
@@ -479,10 +476,154 @@ Sivakumar Balasubramanian
 </section>
 <section id="from-force-to-pressure-1" class="slide level2">
 <h2>From force to pressure</h2>
+<p><span class="framesub">Each clinic has its own units</span></p>
+<!-- Typical values, checked by web search on 1 Dec 2026 (Claude) unless marked.
+     Cardiac output about 5 L/min and stroke volume about 70 mL: physiology texts (JoVE, Lecturio).
+     Urine flow about 20 mL/s and voided volume about 300 mL: uroflowmetry studies give a
+       mean peak flow near 23 mL/s and voided volumes of 230 to 340 mL (PMC7012752 and others).
+     Intracranial pressure 7 to 15 mmHg supine: the commonly cited range. A 2021 systematic
+       review gives 0.9 to 16.3 mmHg supine (PubMed 33849603).
+     Cerebrospinal fluid and aqueous humour values: see the comment on the held-fluids table.
+     NOT CHECKED, from memory: arterial pressure 120/80 mmHg, airway pressure of a few
+       cmH2O, quiet and forced respiratory flow, tidal volume 0.5 L, bladder pressure while
+       voiding, eye pressure 10 to 21 mmHg, contact pressure under the foot.
+     Conversions: 1 mmHg = 133.3 Pa = 1.36 cmH2O. 1 cmH2O = 98.1 Pa = 0.74 mmHg. -->
+<div class="columns" style="margin-top: -0.4em; align-items: center;">
+<div class="column" style="width: 56%; font-size: 0.74em;">
+<div class="zebra" style="font-size: 0.95em;">
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Pressure</th>
+<th style="text-align: left;">Flow</th>
+<th style="text-align: left;">Volume</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Blood</td>
+<td style="text-align: left;">120 over 80 mmHg</td>
+<td style="text-align: left;">5 L/min</td>
+<td style="text-align: left;">70 mL a beat</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Air</td>
+<td style="text-align: left;">A few cmH<sub>2</sub>O</td>
+<td style="text-align: left;">0.5 L/s at rest, up to 10 L/s forced</td>
+<td style="text-align: left;">0.5 L a breath</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Urine, while voiding</td>
+<td style="text-align: left;">Tens of cmH<sub>2</sub>O</td>
+<td style="text-align: left;">20 mL/s</td>
+<td style="text-align: left;">300 mL</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cerebrospinal fluid</td>
+<td style="text-align: left;">7 to 15 mmHg</td>
+<td style="text-align: left;">0.35 mL/min</td>
+<td style="text-align: left;">150 mL</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Aqueous humour</td>
+<td style="text-align: left;">10 to 21 mmHg</td>
+<td style="text-align: left;">2.5 µL/min</td>
+<td style="text-align: left;">0.2 mL</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Contact under the foot</td>
+<td style="text-align: left;">About 100 kPa</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="fragment" data-fragment-index="1">
+<p><span class="highlight">The units differ from clinic to clinic.</span> Sensor datasheets use others again, such as the pascal (N/m<sup>2</sup>), the psi and the bar.</p>
+</div>
+<div class="fragment" data-fragment-index="2">
+<p><span class="highlight">mmHg and cmH<sub>2</sub>O are heights of a fluid column.</span> A water-filled transducer placed 10 cm below the patient reads 10 cmH<sub>2</sub>O too high. That is 7.4 mmHg.</p>
+</div>
+<div class="fragment" data-fragment-index="3">
+<p><span class="highlight">Gauge pressure is measured from the atmosphere. Absolute pressure is measured from a vacuum.</span> The barometer has a sealed limb and reads absolute pressure. The two manometers have an open limb and read gauge pressure. Clinical pressures are gauge pressures.</p>
+</div>
+<div class="fragment" data-fragment-index="4">
+<p>The atmosphere changes by 20 mmHg or more with the weather. An absolute sensor needs it subtracted.</p>
+</div>
+</div><div class="column" style="width: 42%;">
+<div style="display: grid; grid-template-columns: 7.2fr 10.3fr; gap: 0.3em; align-items: start;">
+<div style="margin: 0;">
+<p><img data-src="figures/barometer-absolute.svg" class="nostretch" style="width:100%; display:block; margin:0;"></p>
+</div>
+<div class="fragment" data-fragment-index="2" style="margin: 0;">
+<p><img data-src="figures/manometer-units.svg" class="nostretch" style="width:100%; display:block; margin:0;"></p>
+</div>
+</div>
+<div class="fragment" data-fragment-index="1" style="font-size: 0.58em; margin-top: 0.6em;">
+<div class="zebra">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Unit</th>
+<th style="text-align: left;">In kPa</th>
+<th style="text-align: left;">In mmHg</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1 Pa = 1 N/m<sup>2</sup></td>
+<td style="text-align: left;">0.001</td>
+<td style="text-align: left;">0.0075</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1 mmHg, also called 1 Torr</td>
+<td style="text-align: left;">0.133</td>
+<td style="text-align: left;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">1 cmH<sub>2</sub>O</td>
+<td style="text-align: left;">0.098</td>
+<td style="text-align: left;">0.74</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1 psi, a pound per square inch</td>
+<td style="text-align: left;">6.89</td>
+<td style="text-align: left;">51.7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">1 bar</td>
+<td style="text-align: left;">100</td>
+<td style="text-align: left;">750</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1 atm, the standard atmosphere</td>
+<td style="text-align: left;">101.3</td>
+<td style="text-align: left;">760</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div></div>
+<div class="fragment" data-fragment-index="5">
+<p><span class="red">A pressure reading needs a unit and a reference.</span></p>
+</div>
+</section>
+<section id="from-force-to-pressure-2" class="slide level2">
+<h2>From force to pressure</h2>
 <p><span class="framesub">A force plate reads these two people as the same</span></p>
 
 <img data-src="figures/pressure-same-force.svg" style="width:78%; display:block; margin:-0.5em auto 0 auto;" class="r-stretch"><div style="font-size: 0.8em;">
 <p>Two people stand on the same force plate. Each weighs 700 N. The centre of pressure is at the same point.</p>
+<p>The maps show the <span class="highlight">contact pressure</span> under the feet. This is how hard the foot presses on each small area of the plate, at right angles to the surface. The force along the surface is shear, and the maps do not show it.</p>
 <div class="fragment">
 <p>Person B has a small area under the right forefoot where the pressure is three times higher. <span class="red">The plate cannot see it.</span></p>
 </div>
@@ -497,7 +638,7 @@ Sivakumar Balasubramanian
 <p><span class="cite">The pressure maps are made up for illustration. They are not measurements.</span></p>
 </div>
 </section>
-<section id="from-force-to-pressure-2" class="slide level2">
+<section id="from-force-to-pressure-3" class="slide level2">
 <h2>From force to pressure</h2>
 <p><span class="framesub">A force sensor reports the total and not the spread</span></p>
 <div class="columns" style="margin-top: -0.3em; align-items: center;">
@@ -512,15 +653,19 @@ Sivakumar Balasubramanian
 <div class="fragment">
 <p>Many pressure fields give the same force. We cannot work back from the force to the field.</p>
 </div>
-<div class="fragment">
-<p><span class="math inline">\(F/A\)</span> is the mean pressure over the area. It equals the pressure at a point only when the pressure is even.</p>
+</div><div class="fragment">
+<p><span class="math inline">\(F/A\)</span> is the mean pressure over the area. Its the pressure at a point only when the pressure is even.</p>
 </div>
-</div></div>
+</div>
 <div class="fragment">
-<p><span class="red">Force belongs to a surface. Pressure belongs to a point.</span></p>
+<p>Force belongs to a surface. Pressure belongs to a point.</p>
+<p><span class="highlight">How do we measure the pressure distribution or the pressure at a point?</span></p>
+<div class="deemph fragment" style="margin-top:-1.0em; font-size; 0.8em;">
+<p>Place a tiny force sensor with a known area at the point. The sensor reports the mean pressure over its area.</p>
+</div>
 </div>
 </section>
-<section id="from-force-to-pressure-3" class="slide level2">
+<section id="from-force-to-pressure-4" class="slide level2">
 <h2>From force to pressure</h2>
 <p><span class="framesub">A pressure mat is a grid of small force sensors</span></p>
 
@@ -538,50 +683,621 @@ Sivakumar Balasubramanian
 </div>
 </div>
 </section>
-<section id="from-force-to-pressure-4" class="slide level2">
+<section id="from-force-to-pressure-5" class="slide level2">
 <h2>From force to pressure</h2>
 <p><span class="framesub">The sensor changes the pressure it measures</span></p>
-
-<img data-src="figures/contact-sensor-loading.svg" style="width:66%; display:block; margin:-0.5em auto 0 auto;" class="r-stretch"><div style="font-size: 0.8em;">
-<p>A sensor placed between two surfaces becomes part of the contact.</p>
-<div class="fragment">
-<p>A sensor that is stiffer or thicker than its surroundings carries more than its share of the load, so it reads high. A softer sensor carries less, so it reads low.</p>
-</div>
-<div class="fragment">
-<p>This is loading. The voltmeter in Module 1 and the compliant force sensor in Module 2 did the same thing.</p>
-</div>
-<div class="fragment">
-<p>The contact pressure also depends on both surfaces. A reading taken on a hard floor does not tell us the pressure on a foam cushion.</p>
-</div>
+<iframe data-src="interactive/contact-sensor.html" style="width:100%; height:500px; border:0; display:block; margin-top:-0.4em;" title="A sensor between soft tissue and a hard surface">
+</iframe>
+<div style="font-size: 0.76em; margin-top: 0.2em;">
+<p>A sensor placed between two surfaces becomes part of the contact. It carries more than its share of the load, so it reads high.</p>
 <div class="fragment">
 <p><span class="red">A contact sensor makes two errors. It averages over its area, and it changes the field.</span></p>
 </div>
 </div>
-<div style="margin-top:-0.4em;">
-<p><span class="cite">Schematic. The curves are drawn by hand and the sensor thickness is exaggerated.</span></p>
+<div style="margin-top:-0.5em;">
+<p><span class="cite">Finite element model of a linear elastic layer on a rigid surface. The tissue values are round numbers, not measurements. The Gaussian load is about 800 N on a strip 32 cm deep.</span></p>
 </div>
 </section>
-<section id="from-force-to-pressure-5" class="slide level2">
+<section id="from-force-to-pressure-6" class="slide level2">
 <h2>From force to pressure</h2>
+<p><span class="framesub">Three kinds of contact pressure sensor</span></p>
+
+<img data-src="figures/contact-sensor-types.svg" style="width:92%; display:block; margin: -0.2em auto 0;" class="r-stretch"><div style="font-size: 0.68em; margin-top: 0.4em;">
+<table class="caption-top">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Type</th>
+<th style="text-align: left;">Good at</th>
+<th style="text-align: left;">Watch out for</th>
+<th style="text-align: left;">Used for</th>
+<th style="text-align: left;">Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Thin-film resistive</td>
+<td style="text-align: left;">Very thin, flexible, cheap</td>
+<td style="text-align: left;">Creep, hysteresis, a nonlinear response, temperature</td>
+<td style="text-align: left;">In-shoe and socket pressure</td>
+<td style="text-align: left;">Tekscan F-Scan insoles</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Capacitive</td>
+<td style="text-align: left;">More stable and repeatable</td>
+<td style="text-align: left;">Thicker, more expensive</td>
+<td style="text-align: left;">Seating and mattress mapping, foot pressure</td>
+<td style="text-align: left;">XSENSOR seat and bed mats, Novel pedar insoles</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Air bladder</td>
+<td style="text-align: left;">Follows the body’s shape</td>
+<td style="text-align: left;">One spot only, and the cell has thickness</td>
+<td style="text-align: left;">Pressure under compression bandages</td>
+<td style="text-align: left;">Kikuhime, PicoPress</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="fragment" style="font-size: 0.76em;">
+<p><span class="red">An air bladder turns a contact pressure into a fluid pressure, read by an ordinary pressure sensor.</span></p>
+</div>
+<div style="margin-top:-0.3em;">
+<p><span class="cite">Schematic cross-sections. Strengths and weaknesses are typical of each type, not of a particular product.</span></p>
+</div>
+</section>
+<section id="from-force-to-pressure-7" class="slide level2">
+<h2>From force to pressure</h2>
+<p><span class="framesub">What to check before you trust a contact pressure reading</span></p>
+<div style="font-size: 0.8em;">
+<p><span class="highlight">Creep.</span> Under a steady load the reading drifts. Read at a fixed time after loading.</p>
+<div class="fragment">
+<p><span class="highlight">Hysteresis.</span> Loading and unloading give different readings for the same pressure.</p>
+</div>
+<div class="fragment">
+<p><span class="highlight">Temperature.</span> Body heat shifts the reading. Let the sensor reach skin temperature before you zero it.</p>
+</div>
+<div class="fragment">
+<p><span class="highlight">Bending.</span> On a curved body surface, the bend itself reads as pressure.</p>
+</div>
+<div class="fragment">
+<p><span class="highlight">Calibration.</span> Calibrate on a surface like the one you will measure on, hard or soft.</p>
+</div>
+<div class="fragment">
+<p><span class="highlight">Thickness and stiffness.</span> The sensor changes the pressure it measures, as on the previous slide.</p>
+</div>
+<div class="fragment">
+<p><span class="red">Most contact sensors are better at comparing readings than at giving an absolute pressure.</span></p>
+</div>
+</div>
+</section>
+<section id="from-force-to-pressure-8" class="slide level2">
+<h2>From force to pressure</h2>
+<p><span class="framesub">In tissue, the reading depends on which way the sensor faces</span></p>
+<div class="columns" style="margin-top: -0.3em; align-items: center;">
+<div class="column" style="width: 40%;">
+<p><img data-src="figures/contact-direction.svg" style="width:100%; display:block;"></p>
+</div><div class="column" style="width: 58%; font-size: 0.78em; padding-left: 1em;">
+<p>Both sensors sit side by side, under the same load.</p>
+<div class="fragment">
+<p>The flat sensor feels the load pushing down. It reads 50 kPa.</p>
+</div>
+<div class="fragment">
+<p>The sensor on its edge feels only the sideways push. With the sides free, nothing pushes sideways. It reads 0.</p>
+</div>
+<div class="fragment">
+<p>Hold the sides, and the tissue pushes sideways too. Now it reads 41 kPa.</p>
+</div>
+<div class="fragment">
+<p><span class="red">A contact sensor reads only the push on its own face.</span></p>
+</div>
+</div></div>
+<div style="margin-top:-0.5em;">
+<p><span class="cite">Linear elastic tissue, Poisson’s ratio 0.45, frictionless floor and walls. The sensors are taken not to change the stress.</span></p>
+</div>
+</section></section>
+<section>
+<section id="pressure-in-fluids" class="title-slide slide level1 center">
+<h1>Pressure in fluids</h1>
+
+</section>
+<section id="pressure-in-fluids-1" class="slide level2">
+<h2>Pressure in fluids</h2>
 <p><span class="framesub">In a fluid at rest, pressure has no direction</span></p>
+<div style="margin-top: -0.5em; font-size: 0.85em;">
+<p>Pressure inside fluids is different from contact pressure.</p>
+</div>
 <div class="columns" style="margin-top: -0.3em; align-items: center;">
 <div class="column" style="width: 52%;">
 <p><img data-src="figures/fluid-pressure-sensors.svg" style="width:100%; display:block;"></p>
 </div><div class="column" style="width: 47%; font-size: 0.78em; padding-left: 0.5em;">
 <p>A fluid at rest cannot hold a shear stress, because it would flow. So it pushes on every surface along the normal, and equally hard in every direction.</p>
 <div class="fragment">
-<p>The reading depends on the depth. It does not depend on which way the diaphragm faces, or on how large it is.</p>
+<p>However, the pressure depends on the depth <span class="math inline">\(h\)</span> below the surface.</p>
+<div style="margin-top: -1.5em;">
+<p><span class="math display">\[ P_h = P_0 + \rho g h\]</span></p>
 </div>
-<div class="fragment">
-<p>Over the diaphragm the pressure changes only with height, by 0.74 mmHg for each cm of water. The mean over the diaphragm is the pressure at its centre.</p>
-</div>
-<div class="fragment">
-<p>The sensor still loads the fluid, but through its volume. In a small closed space of compliance <span class="math inline">\(C\)</span>, an added volume <span class="math inline">\(\Delta V\)</span> raises the pressure by <span class="math inline">\(\Delta V / C\)</span>.</p>
+<p><span class="math inline">\(P_0\)</span> is the pressure at the surface. The figure shows gauge pressure, so <span class="math inline">\(P_0 = 0\)</span>.</p>
 </div>
 </div></div>
-<div class="fragment">
-<p><span class="red">At a contact, pressure is one part of the stress on a surface. In a fluid at rest, pressure is one number at each point.</span></p>
+<div class="fragment" style="margin-top: -0.5em; font-size: 0.85em;">
+<p>Over the diaphragm the pressure changes only with depth, by 0.74 mmHg for each cm of water. The mean over the diaphragm is the pressure at its centre.</p>
 </div>
+<div class="fragment" style="margin-top: -0.5em; font-size: 0.85em;">
+<p><span class="highlight">Loading.</span> The sensor still loads the fluid, but through its volume. In a small closed space of compliance <span class="math inline">\(C\)</span>, an added volume <span class="math inline">\(\Delta V\)</span> raises the pressure by <span class="math inline">\(\Delta V / C\)</span>.</p>
+</div>
+<div class="fragment" style="margin-top: -0.5em; font-size: 0.85em;">
+<p><span class="red">At a contact, the reading depends on which way the sensor faces. In a fluid at rest, it does not.</span></p>
+</div>
+</section></section>
+<section>
+<section id="measuring-pressure-in-fluids" class="title-slide slide level1 center">
+<h1>Measuring pressure in fluids</h1>
+
+</section>
+<section id="measuring-pressure-in-fluids-1" class="slide level2">
+<h2>Measuring pressure in fluids</h2>
+<p><span class="framesub">A pressure sensor is a force sensor with a diaphragm</span></p>
+
+<img data-src="figures/pressure-sensor-principle.svg" style="width:80%; display:block; margin: 0 auto;" class="r-stretch"><div style="font-size: 0.8em;">
+<p>Pressure pushes on a thin diaphragm held at its rim. The diaphragm bends, and the bend is sensed, as in the load cell.</p>
+<div class="fragment">
+<p>The force on the diaphragm is the pressure times its area. The area is fixed, so the sensor is calibrated in pressure.</p>
+</div>
+<div class="fragment">
+<p><span class="red">The other side of the diaphragm sets the reference. Open to air, the sensor reads gauge pressure. Sealed over a vacuum, it reads absolute pressure.</span></p>
+</div>
+</div>
+<div style="margin-top:-0.3em;">
+<p><span class="cite">Schematic. Bends are exaggerated.</span></p>
+</div>
+</section>
+<section id="measuring-pressure" class="slide level2">
+<h2>Measuring pressure</h2>
+<p><span class="framesub">The diaphragm bulges in proportion to the pressure</span></p>
+<div class="columns" style="margin-top: -0.3em; align-items: center;">
+<div class="column" style="width: 43%;">
+<p><img data-src="figures/diaphragm-deflection-3d.svg" style="width:100%; display:block;"></p>
+</div><div class="column" style="width: 55%; font-size: 0.76em; padding-left: 0.5em;">
+<p>A round diaphragm, clamped at its rim, bulges by</p>
+<p><span class="math display">\[ z(x, y) = \frac{\Delta P}{64\,D}\left(a^2 - x^2 - y^2\right)^2, \qquad D = \frac{E\,h^3}{12\,(1-\nu^2)} \]</span></p>
+<p><span class="math inline">\(a\)</span> is the radius and <span class="math inline">\(h\)</span> the thickness. <span class="math inline">\(E\)</span> and <span class="math inline">\(\nu\)</span> are the material’s Young’s modulus and Poisson’s ratio.</p>
+<div class="fragment">
+<p>Double <span class="math inline">\(\Delta P\)</span> and the bulge doubles everywhere. The shape stays the same.</p>
+</div>
+<div class="fragment">
+<p>The shape is the paraboloid <span class="math inline">\(a^2 - x^2 - y^2\)</span>, squared. It leaves the clamp flat and bends back near the rim.</p>
+</div>
+<div class="fragment">
+<p>The bulge is tiny. In this example it is 4.4 µm, under a tenth of the 50 µm thickness. The formula holds only while the bulge stays that small.</p>
+</div>
+</div></div>
+<div style="margin-top:-0.5em;">
+<p><span class="cite">Small-deflection theory of a clamped circular plate. Example values, round numbers: steel diaphragm 4 mm across, 50 µm thick, 300 mmHg.</span></p>
+</div>
+</section>
+<section id="measuring-pressure-1" class="slide level2">
+<h2>Measuring pressure</h2>
+<p><span class="framesub">On a round diaphragm, the gauges go where the strain is largest</span></p>
+
+<img data-src="figures/pressure-diaphragm-gauges.svg" style="width:96%; display:block; margin: 0 auto;" class="r-stretch"><div style="font-size: 0.76em;">
+<p>Near the centre, the surface stretches around the circle. Gauges T<sub>1</sub> and T<sub>2</sub> there point around the circle.</p>
+<div class="fragment">
+<p>Near the rim, the surface is compressed along the radius. Gauges R<sub>1</sub> and R<sub>2</sub> there point along the radius.</p>
+</div>
+<div class="fragment">
+<p>A rosette foil puts all four on one piece, shaped to the strain. Spirals in the middle, radial lines at the edge, solder pads in the gaps between the edge grids.</p>
+</div>
+<div class="fragment">
+<p>The T gauges rise and the R gauges fall by about the same amount. In opposite arms of the full bridge from Module 2, all four changes add.</p>
+</div>
+</div>
+<div style="margin-top:-0.3em;">
+<p><span class="cite">Strain shape from thin-plate theory for a clamped circular plate. Rosette drawn after a commercial diaphragm gauge pattern, simplified. Gauge sizes are exaggerated.</span></p>
+</div>
+</section>
+<section id="measuring-pressure-2" class="slide level2">
+<h2>Measuring pressure</h2>
+<p><span class="framesub">A silicon diaphragm is a square etched into a chip</span></p>
+<div class="columns" style="margin-top: -0.3em; align-items: center;">
+<div class="column" style="width: 43%;">
+<p><img data-src="figures/silicon-diaphragm-3d.svg" style="width:100%; display:block;"></p>
+</div><div class="column" style="width: 55%; font-size: 0.76em; padding-left: 0.5em;">
+<p>A cavity is etched from the back of a silicon chip. A thin square of silicon is left on top as the diaphragm. Silicon diaphragms are usually square because of how silicon etches.</p>
+<p>A square diaphragm of side <span class="math inline">\(a\)</span>, clamped on all four edges, bulges by about</p>
+<p><span class="math display">\[ z(x, y) \approx z_0 \left(1 - \frac{4x^2}{a^2}\right)^2 \left(1 - \frac{4y^2}{a^2}\right)^2, \qquad z_0 = 0.00126\,\frac{\Delta P\, a^4}{D} \]</span></p>
+<p><span class="math inline">\(D\)</span> is the same bending stiffness as for the round diaphragm.</p>
+<div class="fragment">
+<p>A square has no exact formula. This shape is a close approximation.</p>
+</div>
+<div class="fragment">
+<p>The bulge is even smaller than in the round example. Here it is 0.46 µm, about 2 % of the 20 µm thickness.</p>
+</div>
+</div></div>
+<div style="margin-top:-0.5em;">
+<p><span class="cite">Small-deflection theory of a clamped square plate, approximate shape. Example values, round numbers: diaphragm 1 mm square and 20 µm thick, silicon <span class="math inline">\(E\)</span> = 150 GPa and <span class="math inline">\(\nu\)</span> = 0.28, 300 mmHg.</span></p>
+</div>
+</section>
+<section id="measuring-pressure-3" class="slide level2">
+<h2>Measuring pressure</h2>
+<p><span class="framesub">On silicon, the resistors are placed by direction</span></p>
+<div class="columns" style="margin-top: -0.4em; align-items: center;">
+<div class="column" style="width: 62%;">
+<iframe data-src="interactive/square-diaphragm-3d.html" style="width:100%; height:340px; border:0; display:block;" title="A square silicon diaphragm under pressure">
+</iframe>
+</div><div class="column" style="width: 36%;">
+<p><img data-src="figures/silicon-diaphragm-topview.svg" style="width:78%; display:block; margin: 0 auto;"></p>
+</div></div>
+<div style="font-size: 0.74em;">
+<p>As the square bulges, the middle of every edge is squeezed across that edge. All four edges behave the same.</p>
+<div class="fragment">
+<p>All four resistors point left–right. Left and right, they lie along the squeeze. Top and bottom, they lie across it. In silicon a squeeze along a resistor lowers its resistance, and a squeeze across it raises it.</p>
+</div>
+<div class="fragment">
+<p>So two fall and two rise by about the same amount, and the four make a full bridge. A capacitive sensor senses the same bend as a change in the gap to a fixed plate.</p>
+</div>
+<div class="fragment">
+<p><span class="red">The disposable transducer on an arterial line is a silicon diaphragm with four resistors.</span></p>
+</div>
+</div>
+<div style="margin-top:-0.3em;">
+<p><span class="cite">The diaphragm of the previous slide, bulge exaggerated. p-type silicon resistors, aligned with the diaphragm’s edges as usual. Stresses from the approximate shape, so only the pattern is reliable. Resistors drawn larger and further in than real ones.</span></p>
+</div>
+</section>
+<section id="measuring-pressure-4" class="slide level2">
+<h2>Measuring pressure</h2>
+<p><span class="framesub">In silicon, the change in resistance depends on the direction of the current</span></p>
+<div class="columns" style="margin-top: -0.3em; align-items: center;">
+<div class="column" style="width: 47%;">
+<p><img data-src="figures/silicon-bar-resistors.svg" style="width:100%; display:block;"></p>
+</div><div class="column" style="width: 51%; font-size: 0.78em; padding-left: 0.5em;">
+<p>A stressed silicon resistor changes by</p>
+<p><span class="math display">\[ \frac{\Delta R}{R} = \pi_\ell\,\sigma_\ell + \pi_t\,\sigma_t \]</span></p>
+<p><span class="math inline">\(\sigma_\ell\)</span> is the stress along the current and <span class="math inline">\(\sigma_t\)</span> the stress across it. <span class="math inline">\(\pi_\ell\)</span> and <span class="math inline">\(\pi_t\)</span> are properties of the silicon.</p>
+<div class="fragment">
+<p>Along the stress: <span class="math inline">\(\Delta R / R = \pi_\ell\,\sigma\)</span>. Across it: <span class="math inline">\(\Delta R / R = \pi_t\,\sigma\)</span>.</p>
+</div>
+<div class="fragment">
+<p>For p-type silicon in the usual direction, <span class="math inline">\(\pi_\ell \approx +72\)</span> and <span class="math inline">\(\pi_t \approx -66\)</span>, in units of <span class="math inline">\(10^{-11}\)</span> per Pa.</p>
+</div>
+<div class="fragment">
+<p><span class="red">The two have opposite signs. The same squeeze lowers one resistor and raises the other.</span></p>
+</div>
+</div></div>
+<div style="margin-top:-0.5em;">
+<p><span class="cite">Coefficients for lightly doped p-type silicon at room temperature, with the resistors aligned with the diaphragm’s edges, the usual direction.</span></p>
+</div>
+</section>
+<section id="measuring-pressure-5" class="slide level2">
+<h2>Measuring pressure</h2>
+<p><span class="framesub">To sense pressure, the diaphragm must take in volume</span></p>
+
+<img data-src="figures/pressure-diaphragm-volume.svg" style="width:78%; display:block; margin: 0 auto;" class="r-stretch"><div style="font-size: 0.8em;">
+<p>The diaphragm bulges, so a little fluid moves in behind it.</p>
+<div class="fragment">
+<p>A stiffer diaphragm takes in less volume. It also bends less, so its signal is smaller.</p>
+</div>
+<div class="fragment">
+<p>Datasheets give this as the volume displacement.</p>
+</div>
+</div>
+<div style="margin-top:-0.3em;">
+<p><span class="cite">Schematic. Real deflections are micrometres.</span></p>
+</div>
+</section></section>
+<section>
+<section id="pressure-in-the-circulation" class="title-slide slide level1 center">
+<h1>Pressure in the circulation</h1>
+
+</section>
+<section id="pressure-in-the-circulation-1" class="slide level2">
+<h2>Pressure in the circulation</h2>
+<p><span class="framesub">The heart is two pumps, one for the body and one for the lungs</span></p>
+<div class="columns" style="margin-top: -0.3em; align-items: center;">
+<div class="column" style="width: 44%;">
+<p><img data-src="figures/webster-circulation.png" style="width:100%; display:block;"></p>
+</div><div class="column" style="width: 54%; font-size: 0.76em; padding-left: 0.6em;">
+<p>The circulation carries oxygen and nutrients to the tissues. It carries carbon dioxide and other waste away.</p>
+<div class="fragment">
+<p>The left ventricle pumps blood into the aorta. It branches into arteries, arterioles and capillaries, and returns through the veins to the right atrium.</p>
+</div>
+<div class="fragment">
+<p>The right ventricle pumps it through the lungs, where it takes up oxygen and gives up carbon dioxide. It returns to the left atrium.</p>
+</div>
+<div class="fragment">
+<p>Each side has a filling chamber, the atrium, and a pumping chamber, the ventricle. Valves keep the flow going one way.</p>
+</div>
+<div class="fragment">
+<p>The arterioles set the resistance to flow. Exchange with the tissues happens in the capillaries.</p>
+</div>
+<div class="fragment">
+<p><span class="red">Pressures in the heart’s chambers and in the vessels tell the physician how well this system works.</span></p>
+</div>
+</div></div>
+<div style="margin-top:-0.5em;">
+<p><span class="cite">Figure 7.1 from Peura, R. A., Blood pressure and sound, in Webster, J. G. (ed.), <em>Medical Instrumentation: Application and Design</em>, 4th ed., Wiley, 2009.</span></p>
+</div>
+</section>
+<section id="pressure-in-the-circulation-2" class="slide level2">
+<h2>Pressure in the circulation</h2>
+<p><span class="framesub">Clinicians read a few numbers off the arterial and ventricular pressure</span></p>
+
+<img data-src="figures/circulation-pressure.svg" style="width:100%; display:block; margin: -0.5em auto 0;" class="r-stretch"><div class="columns" style="font-size: 0.66em; margin-top: 0.1em;">
+<div class="column" style="width: 50%;">
+<ul>
+<li><span class="highlight">Systolic.</span> The highest arterial pressure in a beat (120 mmHg).</li>
+<li><span class="highlight">Diastolic.</span> The lowest, with the valve shut (78 mmHg).</li>
+<li><span class="highlight">Pulse pressure.</span> Systolic minus diastolic (42 mmHg).</li>
+</ul>
+</div><div class="column" style="width: 50%;">
+<ul>
+<li><span class="highlight">Mean arterial pressure.</span> The average over the whole beat (97 mmHg).</li>
+<li><span class="highlight">dP/dt.</span> How fast ventricular pressure rises as it contracts (about 1200 mmHg/s).</li>
+<li><span class="highlight">End-diastolic pressure.</span> Ventricular pressure just before it contracts (below 8 mmHg).</li>
+</ul>
+</div></div>
+<div class="fragment" style="font-size: 0.7em;">
+<p><span class="red">The mean needs the whole waveform. Diastolic plus a third of the pulse pressure gives 92 mmHg here, not 97.</span></p>
+</div>
+<div style="margin-top:-0.4em;">
+<p><span class="cite">Definitions after Togawa, Tamura and Öberg, <em>Biomedical Sensors and Instruments</em>, 2nd ed., 2011, section 2.1.2.1. Waveforms from a lumped model, made up, not measured.</span></p>
+</div>
+</section>
+<section id="pressure-in-the-circulation-3" class="slide level2">
+<h2>Pressure in the circulation</h2>
+<p><span class="framesub">Gravity adds a column of blood to every pressure</span></p>
+<div class="columns" style="margin-top: -0.3em; align-items: center;">
+<div class="column" style="width: 30%;">
+<p><img data-src="figures/togawa-gravity.png" style="width:100%; display:block;"></p>
+</div><div class="column" style="width: 68%; font-size: 0.78em; padding-left: 0.8em;">
+<p>A measured pressure has three parts. The organ’s own pressure, the atmosphere’s, and gravity’s.</p>
+<div class="fragment">
+<p><span class="highlight">Atmosphere.</span> It presses on the whole body equally. A gauge sensor, which reads against the atmosphere, ignores it. An absolute sensor needs correcting for changes in the weather.</p>
+</div>
+<div class="fragment">
+<p><span class="highlight">Gravity.</span> Between two points in a vessel, the pressure differs by <span class="math inline">\(\rho g h\)</span>. Here <span class="math inline">\(\rho\)</span> is the density of blood and <span class="math inline">\(h\)</span> the difference in height.</p>
+</div>
+<div class="fragment">
+<p>So the pressure at a site changes with posture. Clinical measurements are made in a fixed posture, with the sensor at a fixed level.</p>
+</div>
+<div class="fragment">
+<p><span class="red">Each 10 cm of height is about 7.8 mmHg of blood.</span></p>
+</div>
+</div></div>
+<div style="margin-top:-0.4em;">
+<p><span class="cite">Figure 2.3 and text after Togawa, Tamura and Öberg, <em>Biomedical Sensors and Instruments</em>, 2nd ed., 2011, section 2.1.2.2. The 7.8 mmHg uses a blood density of 1060 kg/m³.</span></p>
+</div>
+</section>
+<section id="pressure-in-the-circulation-4" class="slide level2">
+<h2>Pressure in the circulation</h2>
+<p><span class="framesub">The right atrium is the reference point</span></p>
+
+<img data-src="figures/togawa-reference-point.png" style="width:74%; display:block; margin: -0.2em auto 0;" class="r-stretch"><div style="font-size: 0.76em; margin-top: 0.3em;">
+<p>Right atrial pressure changes least with posture. The chest around it stays within a few mmHg of atmospheric pressure, so the heart’s filling stays steady.</p>
+<div class="fragment">
+<p>So pressures are measured, or corrected, to the level of the right atrium. The upper arm sits near that level when sitting or lying, which is why the arm works for routine blood pressure.</p>
+</div>
+<div class="fragment">
+<p><span class="highlight">Finding it.</span> From the front, the level of the fourth intercostal space, in the middle of the chest. From the side, about 10 cm up from the back, or half the chest’s depth.</p>
+</div>
+<div class="fragment">
+<p><span class="red">A transducer placed off this level adds or removes <span class="math inline">\(\rho g h\)</span> from every reading.</span></p>
+</div>
+</div>
+<div style="margin-top:-0.4em;">
+<p><span class="cite">Figure 2.4 and text after Togawa, Tamura and Öberg, 2011, section 2.1.2.2. Figure 2.4 is after Guyton and Greganti, <em>Am. J. Physiol.</em> 185, 137, 1956.</span></p>
+</div>
+</section></section>
+<section>
+<section id="measuring-blood-pressure-directly" class="title-slide slide level1 center">
+<h1>Measuring blood pressure directly</h1>
+
+</section>
+<section id="measuring-blood-pressure-directly-1" class="slide level2">
+<h2>Measuring blood pressure directly</h2>
+<p><span class="framesub">A saline-filled catheter carries the pressure out to a sensor</span></p>
+
+<img data-src="figures/reference-level-cancellation.svg" style="width:76%; display:block; margin: -0.4em auto 0;" class="r-stretch"><div style="font-size: 0.74em; margin-top: 0.2em;">
+<p>Pressure at the catheter tip passes through the saline to a sensor outside the body.</p>
+<div class="fragment">
+<p>The saline column adds its own <span class="math inline">\(\rho g h\)</span>. The tip’s height cancels, and the sensor’s height sets the reading.</p>
+</div>
+<div class="fragment">
+<p>The cancellation is exact only if blood and saline are equally dense. Blood is about 1060 kg/m³ and saline about 1005 kg/m³. With the sensor at heart level, the reading is off by <span class="math inline">\((\rho_\text{blood} - \rho_\text{saline})\, g\, h_\text{tip}\)</span>, about 0.8 mmHg for a tip 20 cm above the heart.</p>
+</div>
+<div class="fragment">
+<p><span class="red">So the sensor, not the catheter tip, goes at the level of the right atrium. The density difference is small enough to ignore.</span></p>
+</div>
+</div>
+<div style="margin-top:-0.4em;">
+<p><span class="cite">After Togawa, Tamura and Öberg, 2011, section 2.2.1. Figure ours, with round numbers and blood and saline taken as equally dense. The densities are typical values, not from Togawa.</span></p>
+</div>
+</section>
+<section id="measuring-blood-pressure-directly-2" class="slide level2">
+<h2>Measuring blood pressure directly</h2>
+<p><span class="framesub">The catheter and the sensor in practice</span></p>
+
+<img data-src="figures/arterial-line-cartoon.svg" style="width:90%; display:block; margin: -0.3em auto 0;" class="r-stretch"><div style="font-size: 0.74em; margin-top: 0.3em;">
+<p>Catheter size is given in French. One French is 0.33 mm of outer diameter. Catheters open at the tip, at the side, or both.</p>
+<div class="fragment">
+<p>No catheter material fully stops blood clotting. A slow flow of saline with heparin, about 3 to 6 mL per hour, keeps the line open.</p>
+</div>
+<div class="fragment">
+<p>A disposable sensor carries a silicon diaphragm with built-in resistors, so nothing needs sterilising.</p>
+</div>
+<div class="fragment">
+<p>Togawa’s examples read from −50 to +300 mmHg and survive 4,000 to 10,000 mmHg of overpressure. A disposable silicon sensor takes in less than 0.02 mm³ per 100 mmHg, but that is without the dome.</p>
+</div>
+</div>
+<div style="margin-top:-0.4em;">
+<p><span class="cite">Text and numbers (Table 2.1) from Togawa, Tamura and Öberg, 2011, section 2.2.1. Figure ours, schematic. The 300 mmHg pressure bag is general clinical practice, not from Togawa. The 1 to 2 mmHg offset is our estimate for a 1.25 m, 5F line with a flush of 3 to 6 mL/h.</span></p>
+</div>
+<!-- ## Measuring blood pressure directly
+
+[The catheter and the sensor form a mass, a damper and a spring]{.framesub}
+
+:::: {.columns style="margin-top: -0.3em; align-items: center;"}
+
+::: {.column style="width: 46%;"}
+![](figures/togawa-catheter-model.png){style="width:100%; display:block;"}
+:::
+
+::: {.column style="width: 52%; font-size: 0.74em; padding-left: 0.6em;"}
+The fluid in the catheter is a mass. The narrow tube resists its flow. The sensor's diaphragm is a spring.
+
+$$ m = \rho\pi r^2 l, \qquad c = 8\eta\pi l, \qquad k = \pi^2 r^4 K $$
+
+$r$ and $l$ are the catheter's radius and length. $\rho$ and $\eta$ are the fluid's density and viscosity. $K$ is the sensor's stiffness, the pressure per volume it takes in.
+
+::: {.fragment}
+$$ f_0 = \frac{r}{2}\sqrt{\frac{K}{\pi\rho l}}, \qquad h = \frac{4\eta}{r^3}\sqrt{\frac{l}{\pi\rho K}} $$
+:::
+
+::: {.fragment}
+[Two numbers describe the whole line, the natural frequency $f_0$ and the damping $h$.]{.red}
+:::
+:::
+::::
+
+::: {style="margin-top:-0.4em;"}
+[Figure 2.9 and equations from Togawa, Tamura and Öberg, 2011, section 2.2.2.1.]{.cite}
+:::
+
+
+## Measuring blood pressure directly
+
+[Too little damping makes the waveform ring]{.framesub}
+
+:::: {.columns style="margin-top: -0.3em; align-items: center;"}
+
+::: {.column style="width: 52%;"}
+![](figures/togawa-catheter-response.png){style="width:100%; display:block;"}
+:::
+
+::: {.column style="width: 46%; font-size: 0.74em; padding-left: 0.6em;"}
+An arterial pulse carries harmonics up to the 6th, sometimes the 20th. At 200 beats per minute that reaches 20 Hz, sometimes 66 Hz.
+
+::: {.fragment}
+The response is flat only if $f_0$ is well above that and $h$ is about 0.6 to 0.7.
+:::
+
+::: {.fragment}
+Real lines are badly underdamped. A 1.25 m, 5F catheter gives $f_0 \approx 48$ Hz and $h \approx 0.09$. A 0.5 m, 8F catheter gives $f_0 \approx 163$ Hz and $h \approx 0.005$.
+:::
+
+::: {.fragment}
+[With $h$ far below 0.6, a sharp resonance distorts the waveform.]{.red}
+:::
+:::
+::::
+
+::: {style="margin-top:-0.4em;"}
+[Figure 2.10 and numbers from Togawa, Tamura and Öberg, 2011, section 2.2.2. Amplitude and phase against frequency relative to $f_0$.]{.cite}
+:::
+
+
+## Measuring blood pressure directly
+
+[Measure $f_0$ and $h$ from a step in pressure]{.framesub}
+
+:::: {.columns style="margin-top: -0.3em; align-items: center;"}
+
+::: {.column style="width: 48%;"}
+![](figures/togawa-step-response.png){style="width:100%; display:block;"}
+:::
+
+::: {.column style="width: 50%; font-size: 0.74em; padding-left: 0.6em;"}
+Connect the filled line to an inflated balloon and burst it. The pressure drops in a step, and an underdamped line rings.
+
+::: {.fragment}
+Read the time $T$ between peaks and the ratio of each peak to the one before.
+
+$$ h = \sqrt{\frac{\left(\ln \frac{P_{i+1}}{P_i}\right)^2}{\pi^2 + \left(\ln \frac{P_{i+1}}{P_i}\right)^2}}, \qquad f_0 = \frac{1}{T\sqrt{1-h^2}} $$
+:::
+
+::: {.fragment}
+[An unexpectedly low $f_0$ means air bubbles. Air is compressible, so it lowers $K$.]{.red}
+:::
+:::
+::::
+
+::: {style="margin-top:-0.4em;"}
+[Figure 2.11 and method from Togawa, Tamura and Öberg, 2011, section 2.2.2.1. Togawa prints the $f_0$ equation as $\sqrt{1-h^2}/T$; the form here is the one consistent with damped ringing.]{.cite}
+:::
+
+
+## Measuring blood pressure directly
+
+[Getting the damping right]{.framesub}
+
+:::: {.columns style="margin-top: -0.3em; align-items: center;"}
+
+::: {.column style="width: 40%;"}
+![](figures/togawa-damping-device.png){style="width:100%; display:block;"}
+:::
+
+::: {.column style="width: 58%; font-size: 0.74em; padding-left: 0.6em;"}
+[Catheter size.]{.highlight} A 5 cm catheter, 0.2 mm across, gives $f_0 \approx 72$ Hz and $h \approx 0.6$. That only suits a direct needle puncture.
+
+::: {.fragment}
+[A mechanical damper.]{.highlight} A needle valve between catheter and sensor adds resistance. It raises $h$ and leaves $f_0$ unchanged.
+:::
+
+::: {.fragment}
+[A low-pass filter.]{.highlight} With $f_0$ above 100 Hz, a 20 to 22 Hz filter still gives the peak $dP/dt$ within 10 %.
+:::
+
+::: {.fragment}
+[Compensation.]{.highlight} Correct each harmonic of the waveform for the line's response, in a circuit or by computer.
+:::
+
+::: {.fragment}
+[Ordinary catheters are always underdamped, so damping has to be added.]{.red}
+:::
+:::
+::::
+
+::: {style="margin-top:-0.4em;"}
+[Figure 2.12 (a mechanical damper) and numbers from Togawa, Tamura and Öberg, 2011, section 2.2.2.2.]{.cite}
+:::
+
+
+## Measuring blood pressure directly
+
+[A catheter-tip sensor puts the sensor inside the body]{.framesub}
+
+![](figures/togawa-catheter-tip.png){style="width:76%; display:block; margin: -0.2em auto 0;"}
+
+:::: {.columns style="font-size: 0.74em; margin-top: 0.4em;"}
+
+::: {.column style="width: 50%;"}
+[Gains.]{.highlight} No delay. A flat response up to several kilohertz. No saline flush against clotting. Less disturbed by catheter movement.
+:::
+
+::: {.column style="width: 50%;"}
+[Costs.]{.highlight} Hard to recalibrate once inside. Fragile. Expensive.
+:::
+::::
+
+::: {style="font-size: 0.74em;"}
+::: {.fragment}
+A commercial one is 3F to 8F, reads −50 to +300 mmHg and resonates at 35 to 50 kHz. A vent tube opens its diaphragm's back to the air, so it reads gauge pressure.
+:::
+
+::: {.fragment}
+[A well-damped fluid line is adequate for most clinical measurements. The tip sensor is for accurate waveforms.]{.red}
+:::
+:::
+
+::: {style="margin-top:-0.4em;"}
+[Figure 2.13 (Millar Mikro-Tip) and text from Togawa, Tamura and Öberg, 2011, section 2.2.3.]{.cite}
+::: -->
 
 </section></section>
     </div>

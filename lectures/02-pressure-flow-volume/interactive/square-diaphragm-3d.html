@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A square silicon diaphragm under pressure</title>
+<!--
+  What this shows
+    The square silicon diaphragm of the Module 3 slides (1 mm square, 20 um thick, silicon
+    E = 150 GPa, nu = 0.28, under 300 mmHg), bulging up, drawn as a 3D surface with mesh
+    lines, inside the flat frame of its chip. Drag to rotate. A slider sets how many times
+    taller than real the bulge is drawn, from 1 (true scale: flat) to 1000.
+    Colour: the stress on the top face across the nearest edge (s_x where |x| > |y|, s_y
+    elsewhere), red stretched, blue squeezed. All four edges are squeezed alike; the centre
+    is stretched both ways. The four resistors (amber), all pointing left-right, sit at the
+    middles of the edges, drawn larger than real ones.
+    All values are round numbers chosen by Claude, no source.
+
+  The numbers
+    Shape: the one-term approximation for a clamped square plate,
+        w = z0 (1 - 4x^2/a^2)^2 (1 - 4y^2/a^2)^2,  z0 = 0.00126 dP a^4 / D,
+        D = E h^3 / (12 (1 - nu^2)),  giving z0 = 0.46 um.
+    Top-face strains eps = -(h/2) w'', plane-stress stresses
+        s_x = E/(1 - nu^2)(eps_x + nu eps_y),  s_y = E/(1 - nu^2)(eps_y + nu eps_x).
+    The same formulas as tikz/silicon-diaphragm-squeeze.py. Stresses from a one-term shape
+    are approximate; the pattern is what matters.
+
+  Drawing
+    Orthographic projection, painter's algorithm on a 2D canvas (no libraries). The surface
+    is 28 x 28 quads, each filled with its colour and outlined, so the outlines are the
+    mesh lines.
+-->
+<style>
+  :root { --charcoal:#2D3748; --warmgray:#718096; }
+  html, body { margin:0; height:100%; background:#fff; color:var(--charcoal);
+               font-family:"Linux Libertine O", Libertine, Palatino, Georgia, serif; overflow:hidden; }
+  #stage { position:relative; width:100%; height:100%; }
+  canvas { display:block; width:100%; height:100%; cursor:grab; }
+  canvas:active { cursor:grabbing; }
+  #panel { position:absolute; left:8px; bottom:6px; font-family:system-ui, -apple-system, sans-serif; font-size:13px;
+           display:flex; align-items:center; gap:8px; }
+  #panel .k { font-family:"Linux Libertine O", Georgia, serif; font-size:15px; }
+  #panel input[type=range] { -webkit-appearance:none; appearance:none; width:170px; height:16px; background:transparent; cursor:pointer; }
+  #panel input[type=range]::-webkit-slider-runnable-track { height:3px; border-radius:2px; background:#CBD5E0; }
+  #panel input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:16px; height:16px;
+           margin-top:-6.5px; border-radius:50%; border:none; background:var(--charcoal); }
+  #panel input[type=range]::-moz-range-track { height:3px; border-radius:2px; background:#CBD5E0; }
+  #panel input[type=range]::-moz-range-thumb { width:16px; height:16px; border:none; border-radius:50%; background:var(--charcoal); }
+  #panel .val { width:4.5em; font-variant-numeric:tabular-nums; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="panel">
+    <span class="k">Height drawn</span>
+    <input type="range" id="ex" min="0" max="3" step="0.01" value="2.73">
+    <span class="val" id="vex"></span>
+  </div>
+</div>
+<script>
+"use strict";
+// diaphragm and material, SI units
+const E = 150e9, NU = 0.28, A = 1e-3, H = 20e-6, DP = 300 * 133.322;
+const D = E * H ** 3 / (12 * (1 - NU * NU));
+const Z0 = 0.00126 * DP * A ** 4 / D;               // m
+const K = E / (1 - NU * NU);
+
+// stress across the nearest edge (MPa) at (x, y) in mm
+function acrossEdge(xm, ym) {
+  const x = xm / 1e3, y = ym / 1e3, u = 2 * x / A, v = 2 * y / A;
+  const f = (1 - u * u) ** 2, g = (1 - v * v) ** 2;
+  const f2 = (-4 + 12 * u * u) * 4 / (A * A), g2 = (-4 + 12 * v * v) * 4 / (A * A);
+  const ex = -(H / 2) * Z0 * f2 * g, ey = -(H / 2) * Z0 * f * g2;
+  const sx = K * (ex + NU * ey) / 1e6, sy = K * (ey + NU * ex) / 1e6;
+  return Math.abs(xm) >= Math.abs(ym) ? sx : sy;
+}
+const bulgeMM = (xm, ym) => Z0 * 1e3 * Math.max(0, 1 - 4 * xm * xm) ** 2 * Math.max(0, 1 - 4 * ym * ym) ** 2;
+
+// diverging colour: blue (squeezed) - light grey - red (stretched), limit 25 MPa
+const STOPS = [[-25, [43, 108, 176]], [-12.5, [144, 180, 221]], [0, [237, 242, 247]], [12.5, [227, 160, 170]], [25, [165, 28, 48]]];
+function colour(v) {
+  v = Math.max(-25, Math.min(25, v));
+  for (let i = 1; i < STOPS.length; i++) if (v <= STOPS[i][0]) {
+    const [v0, c0] = STOPS[i - 1], [v1, c1] = STOPS[i], t = (v - v0) / (v1 - v0);
+    return `rgb(${c0.map((c, k) => Math.round(c + t * (c1[k] - c))).join(",")})`;
+  }
+  return "rgb(165,28,48)";
+}
+
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+const ex = document.getElementById("ex"), vex = document.getElementById("vex");
+let az = -55 * Math.PI / 180, el = 32 * Math.PI / 180;
+
+function draw() {
+  const exag = Math.round(10 ** +ex.value);
+  vex.textContent = exag + "×";
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, Hh = cv.clientHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, Hh);
+  const F = px => px + 'px "Linux Libertine O", Libertine, Palatino, Georgia, serif';
+
+  const scale = Math.min(W - 130, Hh) / 2.15, cx = (W - 110) / 2, cy = Hh * 0.55;
+  const ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el);
+  // point in mm (z already scaled) -> [screen x, screen y, depth towards the viewer]
+  const P = (x, y, z) => {
+    const X = x * ca - y * sa, Y = x * sa + y * ca;
+    return [cx + X * scale, cy - (Y * se + z * ce) * scale, -Y * ce + z * se];
+  };
+  const polys = [];
+  const add = (pts, fill, stroke, lw) => {
+    const q = pts.map(p => P(...p));
+    polys.push({ q, d: q.reduce((s, p) => s + p[2], 0) / q.length, fill, stroke, lw });
+  };
+  const zOf = (x, y) => exag * bulgeMM(x, y);
+
+  // chip frame, flat, around the diaphragm (half-width 0.5 mm), out to 0.75 mm
+  const F0 = 0.75, h = 0.5;
+  for (const [x0, x1, y0, y1] of [[-F0, F0, -F0, -h], [-F0, F0, h, F0], [-F0, -h, -h, h], [h, F0, -h, h]])
+    add([[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]], "#A0AEC0", "rgba(74,85,104,0.35)", 0.6);
+  // diaphragm surface, 28 x 28 quads, outlined: the outlines are the mesh lines
+  const N = 28;
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const x0 = -h + i / N, x1 = -h + (i + 1) / N, y0 = -h + j / N, y1 = -h + (j + 1) / N;
+    const xm = (x0 + x1) / 2, ym = (y0 + y1) / 2;
+    add([[x0, y0, zOf(x0, y0)], [x1, y0, zOf(x1, y0)], [x1, y1, zOf(x1, y1)], [x0, y1, zOf(x0, y1)]],
+        colour(acrossEdge(xm, ym)), "rgba(45,55,72,0.28)", 0.5);
+  }
+  // four resistors, all pointing left-right, at the middles of the edges, on the surface
+  const r0 = 0.425, rw = 0.06, rh = 0.022;
+  for (const [x, y] of [[-r0, 0], [r0, 0], [0, r0], [0, -r0]]) {
+    const pts = [[x - rw, y - rh], [x + rw, y - rh], [x + rw, y + rh], [x - rw, y + rh]];
+    add(pts.map(([px, py]) => [px, py, zOf(px, py) + 0.002]), "#D69E2E", "#8A6116", 0.8);
+    polys[polys.length - 1].d = Infinity;      // on the top face, seen from above: always drawn last
+  }
+  polys.sort((a, b) => a.d - b.d);
+  for (const p of polys) {
+    ctx.beginPath();
+    p.q.forEach(([sx, sy], k) => k ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy));
+    ctx.closePath();
+    ctx.fillStyle = p.fill; ctx.fill();
+    ctx.strokeStyle = p.stroke; ctx.lineWidth = p.lw; ctx.stroke();
+  }
+
+  // labels and colour bar
+  ctx.fillStyle = "#2D3748"; ctx.font = F(15); ctx.textAlign = "left"; ctx.textBaseline = "top";
+  ctx.fillText("Drag to rotate", 10, 8);
+  ctx.fillStyle = "#718096"; ctx.font = F(13);
+  ctx.fillText(exag === 1 ? "True scale: the bulge is 0.46 µm on a 1 mm square" : `Bulge drawn ${exag} times taller than it is`, 10, 28);
+  const bx = W - 92, by = Hh * 0.18, bh = Hh * 0.55, bw = 14;
+  for (let k = 0; k < bh; k++) { ctx.fillStyle = colour(25 - 50 * k / bh); ctx.fillRect(bx, by + k, bw, 1.5); }
+  ctx.fillStyle = "#718096"; ctx.font = F(12); ctx.textBaseline = "middle";
+  for (const v of [20, 10, 0, -10, -20]) ctx.fillText(String(v), bx + bw + 5, by + (25 - v) / 50 * bh);
+  ctx.save(); ctx.translate(bx + bw + 40, by + bh / 2); ctx.rotate(-Math.PI / 2);
+  ctx.textAlign = "center"; ctx.fillStyle = "#2D3748"; ctx.font = F(13);
+  ctx.fillText("Across the nearest edge (MPa)", 0, -8);
+  ctx.fillStyle = "#718096"; ctx.fillText("Stretched +, squeezed −", 0, 8);
+  ctx.restore();
+}
+
+// drag to rotate
+let drag = null;
+cv.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY, az, el]; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", e => {
+  if (!drag) return;
+  az = drag[2] - (e.clientX - drag[0]) * 0.01;
+  el = Math.max(0.02, Math.min(Math.PI / 2, drag[3] + (e.clientY - drag[1]) * 0.01));
+  draw();
+});
+cv.addEventListener("pointerup", () => { drag = null; });
+ex.addEventListener("input", draw);
+window.addEventListener("resize", draw);
+draw();
+</script>
+</body>
+</html>

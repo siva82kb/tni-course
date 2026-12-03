@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silicon resistance depends on the current's direction</title>
+<!--
+  What this shows
+    The measured law of piezoresistance in the plane of a silicon chip, with no mechanism:
+        dR/R = pi_l * s_l + pi_t * s_t
+    s_l: stress along the current (the resistor's length); s_t: stress across it, in the
+    plane. pi_l, pi_t: the material's longitudinal and transverse piezoresistive
+    coefficients, which depend on doping and crystal direction.
+    A slider squeezes a silicon block from the left and right (uniaxial compression along
+    x, 0 to 100 MPa). Two resistors: one carries current left-right (along the squeeze:
+    s_l = -squeeze, s_t = 0), one up-down (across it: s_l = 0, s_t = -squeeze). A switch
+    picks the silicon:
+      p-type, resistors along <110> (the usual layout):  pi_l = +71.8, pi_t = -66.3
+      n-type, resistors along <100>:                     pi_l = -102.2, pi_t = +53.4
+    (x 1e-11 /Pa, lightly doped silicon at room temperature; Smith 1954, from memory, To
+    read in Siva's reading list; check before teaching, e.g. against Kanda 1982 or the
+    semiconductor strain-gauge part of Pallas-Areny & Webster.)
+    Replaces, on 2026-12-03, a version that explained the effect with the many-valley model
+    of n-type silicon; Siva asked for the law and its consequence, not the mechanism.
+
+  Drawn exaggerations (stated on the page): the squeeze of the lattice is drawn about 200
+  times larger than real (0.08 % strain at 100 MPa drawn as 15 %); the speed of the moving
+  dots, which shows how easily current flows, differs 10 times more than the resistance
+  does. The percentages in the readouts are not exaggerated.
+-->
+<style>
+  :root { --charcoal:#2D3748; }
+  html, body { margin:0; height:100%; background:#fff; color:var(--charcoal);
+               font-family:"Linux Libertine O", Libertine, Palatino, Georgia, serif; overflow:hidden; }
+  #stage { position:relative; width:100%; height:100%; }
+  canvas { display:block; width:100%; height:100%; }
+  #panel { position:absolute; left:10px; bottom:6px; font-family:system-ui, -apple-system, sans-serif; font-size:13px;
+           display:flex; align-items:center; gap:10px; }
+  #panel .k { font-family:"Linux Libertine O", Georgia, serif; font-size:15px; }
+  #panel input[type=range] { -webkit-appearance:none; appearance:none; width:200px; height:16px; background:transparent; cursor:pointer; }
+  #panel input[type=range]::-webkit-slider-runnable-track { height:3px; border-radius:2px; background:#CBD5E0; }
+  #panel input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:16px; height:16px;
+           margin-top:-6.5px; border-radius:50%; border:none; background:var(--charcoal); }
+  #panel input[type=range]::-moz-range-track { height:3px; border-radius:2px; background:#CBD5E0; }
+  #panel input[type=range]::-moz-range-thumb { width:16px; height:16px; border:none; border-radius:50%; background:var(--charcoal); }
+  #panel .val { width:4.6em; font-variant-numeric:tabular-nums; }
+  .seg { display:inline-flex; margin-left:14px; }
+  .seg button { font:13px system-ui, -apple-system, sans-serif; height:24px; padding:0 10px; margin-left:-1px;
+                border:1px solid #CBD5E0; background:#fff; color:var(--charcoal); cursor:pointer; }
+  .seg button:first-child { margin-left:0; border-radius:4px 0 0 4px; }
+  .seg button:last-child { border-radius:0 4px 4px 0; }
+  .seg button.on { background:var(--charcoal); border-color:var(--charcoal); color:#fff; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="panel">
+    <span class="k">Squeeze</span>
+    <input type="range" id="sq" min="0" max="100" step="1" value="0">
+    <span class="val" id="vsq"></span>
+    <span class="k">Silicon</span>
+    <span class="seg" id="mat"><button data-m="p" class="on">p-type</button><button data-m="n">n-type</button></span>
+  </div>
+</div>
+<script>
+"use strict";
+const MAT = { p: { pl: 71.8e-11, pt: -66.3e-11, dir: "⟨110⟩" }, n: { pl: -102.2e-11, pt: 53.4e-11, dir: "⟨100⟩" } };
+let M = "p";
+const COL = { charcoal:"#2D3748", gray:"#718096", si:"#E2E8F0", atom:"#A0AEC0", e:"#2B6CB0", red:"#A51C30", blue:"#2B6CB0" };
+
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+const sq = document.getElementById("sq"), vsq = document.getElementById("vsq"), mat = document.getElementById("mat");
+mat.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  M = b.dataset.m; for (const o of mat.children) o.classList.toggle("on", o === b);
+});
+const NE = 14, along = Array.from({ length: NE }, (_, i) => (i + 0.5 * Math.random()) / NE),
+      across = Array.from({ length: NE }, (_, i) => (i + 0.5 * Math.random()) / NE);
+let last = performance.now();
+
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const mpa = +sq.value, sigma = -mpa * 1e6, m = MAT[M];
+  const rA = m.pl * sigma, rC = m.pt * sigma;             // fractional changes along and across
+  vsq.textContent = mpa + " MPa";
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, Hh = cv.clientHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(Hh * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, Hh);
+  const F = px => px + 'px "Linux Libertine O", Libertine, Palatino, Georgia, serif';
+
+  // ---------- silicon block, squeezed left-right ----------
+  const bw0 = Math.min(W * 0.48, 450), bh0 = Math.min(Hh - 90, 280);
+  const strainX = -0.15 * mpa / 100;                       // drawn: 15 % at 100 MPa, ~200 times real
+  const bw = bw0 * (1 + strainX), bh = bh0 * (1 - 0.28 * strainX);
+  const cx0 = 40 + bw0 / 2 + 30, cy0 = 34 + bh0 / 2;
+  const x0 = cx0 - bw / 2, y0 = cy0 - bh / 2;
+  ctx.fillStyle = COL.si; ctx.strokeStyle = COL.gray; ctx.lineWidth = 1;
+  ctx.fillRect(x0, y0, bw, bh); ctx.strokeRect(x0, y0, bw, bh);
+  ctx.fillStyle = COL.atom;
+  for (let i = 0; i < 13; i++) for (let j = 0; j < 9; j++) {
+    ctx.beginPath(); ctx.arc(x0 + (i + 0.5) * bw / 13, y0 + (j + 0.5) * bh / 9, 2.4, 0, 2 * Math.PI); ctx.fill();
+  }
+  if (mpa > 0) {
+    const L = 14 + 46 * mpa / 100;
+    ctx.strokeStyle = COL.red; ctx.fillStyle = COL.red; ctx.lineWidth = 2.2;
+    for (const k of [-1, 0, 1]) {
+      const y = cy0 + k * bh * 0.3;
+      for (const [xa, xb] of [[x0 - L - 6, x0 - 6], [x0 + bw + L + 6, x0 + bw + 6]]) {
+        ctx.beginPath(); ctx.moveTo(xa, y); ctx.lineTo(xb, y); ctx.stroke();
+        const d = Math.sign(xb - xa);
+        ctx.beginPath(); ctx.moveTo(xb, y); ctx.lineTo(xb - d * 9, y - 5); ctx.lineTo(xb - d * 9, y + 5); ctx.closePath(); ctx.fill();
+      }
+    }
+  }
+  const hs = { x: x0 + bw * 0.08, y: y0 + bh * 0.24, w: bw * 0.62, h: 18 };
+  const vs = { x: x0 + bw * 0.82, y: y0 + bh * 0.12, w: 18, h: bh * 0.78 };
+  ctx.fillStyle = "rgba(214,158,46,0.45)"; ctx.strokeStyle = "#8A6116"; ctx.lineWidth = 1;
+  for (const r of [hs, vs]) { ctx.fillRect(r.x, r.y, r.w, r.h); ctx.strokeRect(r.x, r.y, r.w, r.h); }
+  // moving dots: how easily current flows (1 / resistance), differences drawn 10 times
+  const vA = 0.22 * (1 + 10 * (1 / (1 + rA) - 1)), vC = 0.22 * (1 + 10 * (1 / (1 + rC) - 1));
+  ctx.fillStyle = COL.e;
+  for (let k = 0; k < NE; k++) {
+    along[k] = (along[k] + vA * dt) % 1; across[k] = (across[k] + vC * dt) % 1;
+    ctx.beginPath(); ctx.arc(hs.x + along[k] * hs.w, hs.y + hs.h / 2 + ((k % 3) - 1) * 4, 2.8, 0, 2 * Math.PI); ctx.fill();
+    ctx.beginPath(); ctx.arc(vs.x + vs.w / 2 + ((k % 3) - 1) * 4, vs.y + vs.h - across[k] * vs.h, 2.8, 0, 2 * Math.PI); ctx.fill();
+  }
+  ctx.fillStyle = COL.charcoal; ctx.font = F(15); ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+  ctx.fillText("Current along the squeeze", hs.x, hs.y - 4);
+  ctx.save(); ctx.translate(vs.x - 6, vs.y + vs.h / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = "center";
+  ctx.fillText("Current across the squeeze", 0, 0); ctx.restore();
+  ctx.fillStyle = COL.gray; ctx.font = F(13); ctx.textBaseline = "top";
+  ctx.fillText("Squeeze drawn about 200 times larger. Dot speed shows how easily current flows, differences drawn 10 times larger.", 10, 4);
+
+  // text with subscripts: "_x" draws x as a subscript
+  const rich = (str, x, y, size, colour) => {
+    ctx.fillStyle = colour;
+    for (const part of str.split(/(_.)/)) {
+      if (!part) continue;
+      const subscript = part[0] === "_" && part.length === 2;
+      ctx.font = F(subscript ? Math.round(size * 0.7) : size);
+      const t = subscript ? part[1] : part;
+      ctx.fillText(t, x, y + (subscript ? size * 0.25 : 0));
+      x += ctx.measureText(t).width;
+    }
+  };
+  // ---------- right: the law, with numbers ----------
+  const px = Math.max(cx0 + bw0 / 2 + 80, W * 0.6);
+  const pct = v => (v >= 0 ? "+" : "−") + Math.abs(100 * v).toFixed(2) + " %";
+  const co = v => (v >= 0 ? "+" : "−") + Math.abs(v * 1e11).toFixed(1);
+  ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+  rich("ΔR/R = π_ℓ σ_ℓ + π_t σ_t", px, 50, 18, COL.charcoal);
+  ctx.font = F(13); ctx.fillStyle = COL.gray;
+  ctx.fillText(`${M}-type silicon, resistors along ${m.dir}:`, px, 72);
+  rich(`π_ℓ = ${co(m.pl)},  π_t = ${co(m.pt)}  (× 10⁻¹¹ per Pa)`, px, 90, 13, COL.gray);
+  const block = (y, title, sl, st, r) => {
+    ctx.fillStyle = COL.charcoal; ctx.font = F(15); ctx.fillText(title, px, y);
+    rich(`σ_ℓ = ${sl} MPa,  σ_t = ${st} MPa`, px, y + 19, 13, COL.gray);
+    ctx.font = F(16); ctx.fillStyle = Math.abs(r) < 5e-5 ? COL.charcoal : (r > 0 ? COL.red : COL.blue);
+    ctx.fillText(`ΔR/R = ${pct(r)}  ${Math.abs(r) < 5e-5 ? "" : (r > 0 ? "(rises)" : "(falls)")}`, px, y + 41);
+  };
+  const s = mpa === 0 ? "0" : "−" + mpa;
+  block(130, "Current along the squeeze", s, "0", rA);
+  block(210, "Current across the squeeze", "0", s, rC);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
